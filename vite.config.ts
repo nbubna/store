@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
-import dts from "vite-plugin-dts";
+import dts from "unplugin-dts/vite";
 import pkg from "./package.json";
 
 const banner = `/*! ${pkg.name} - v${pkg.version} - ${new Date().toISOString().slice(0, 10)}
@@ -13,8 +13,7 @@ export default defineConfig({
     dts({
       entryRoot: "src",
       include: ["src/store2.ts", "src/types.ts", "src/globals.d.ts"],
-      outDir: "dist",
-      rollupTypes: true,
+      bundleTypes: true,
       insertTypesEntry: true,
     }),
   ],

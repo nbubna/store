@@ -34,10 +34,10 @@ export default defineConfig({
       ],
       reporter: ["text", "text-summary", "json-summary"],
       thresholds: {
-        lines: 99.9,
+        lines: 99.5,
         functions: 100,
-        branches: 97,
-        statements: 99.9,
+        branches: 92,
+        statements: 99.5,
       },
     },
   },

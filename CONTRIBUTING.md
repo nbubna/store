@@ -1,7 +1,7 @@
 # Contributing
 
 ## Important notes
-Please don't edit files in the `dist` subdirectory as they are generated via Vite. You'll find source code in the `src` subdirectory!
+Please don't edit files in the `dist` subdirectory. It is generated via Vite (`npm run build`), is not tracked in git, and is published to npm only. You'll find source code in the `src` subdirectory!
 
 ### Code style
 Regarding code style like indentation and whitespace, **follow the conventions you see used in the source already.**

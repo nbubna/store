@@ -1,7 +1,7 @@
 A feature-filled and friendly way to take advantage of localStorage and sessionStorage
 (JSON, namespacing, extensions, etc).
 
-Download: [store2.min.js on jsDelivr][jsdelivr] · [unpkg][unpkg] · [GitHub raw][prod]  
+Download: [store2.min.js on jsDelivr][jsdelivr] · [unpkg][unpkg]  
 [NPM][npm]: `npm install store2`  
 [NuGet][]: `Install-Package store2`  
 
@@ -10,8 +10,6 @@ Download: [store2.min.js on jsDelivr][jsdelivr] · [unpkg][unpkg] · [GitHub raw
 [NuGet]: http://nuget.org/packages/store2/
 [jsdelivr]: https://cdn.jsdelivr.net/npm/store2/dist/store2.min.js
 [unpkg]: https://unpkg.com/store2/dist/store2.min.js
-[prod]: https://raw.github.com/nbubna/store/master/dist/store2.min.js
-[dev]: https://raw.github.com/nbubna/store/master/dist/store2.js
 [npm]: https://npmjs.org/package/store2
 
 [![CI](https://github.com/nbubna/store/actions/workflows/ci.yml/badge.svg)](https://github.com/nbubna/store/actions/workflows/ci.yml)
@@ -235,7 +233,7 @@ widgetStore.falsy('state'); // returns true
 * 2022-07-18 [v2.14.2][] (public) - Fix typo in ```index.d.ts``` typings.
 * 2024-02-14 [v2.14.3][] (public) - Cut license options to just MIT, also removed Bower and Component support since those are long dead.
 * 2024-12-26 [v2.14.4][] (public) - Remove use of eval from store.deep.js
-* 2026-07-04 [v3.0.0][] (public) - **Major:** ESM-only distribution (`.mjs`); TypeScript source and rolled-up types; Vite build; Vitest test suite; `oxlint` (type-aware) + `oxfmt` in CI; Node **≥ 20.19.0**; extensions rebuilt as `dist/extensions/*.mjs` with typed subpath exports; new **`devalue`** extension (rich serialization via [devalue](https://github.com/sveltejs/devalue)); new **`proxy`** extension (property-access wrapper with recursive object/array commit); `deep` retains eval-free path parsing; `bind` and `dot` deprecated; **`old`** extension deprecated (legacy IE polyfill, will be removed); see [MIGRATION-v3.md](./MIGRATION-v3.md)
+* 2026-12-02 [v3.0.0][] (public) - **Major:** ESM-only distribution (`.mjs`); TypeScript source and rolled-up types; Vite build; Vitest test suite; `oxlint` (type-aware) + `oxfmt` in CI; Node **≥ 20.19.0**; extensions rebuilt as `dist/extensions/*.mjs` with typed subpath exports; new **`devalue`** extension (rich serialization via [devalue](https://github.com/sveltejs/devalue)); new **`proxy`** extension (property-access wrapper with recursive object/array commit); `deep` retains eval-free path parsing; `bind` and `dot` deprecated; **`old`** extension deprecated (legacy IE polyfill, will be removed); see [MIGRATION-v3.md](./MIGRATION-v3.md)
 
 [v2.0.3]: https://github.com/nbubna/store/tree/2.0.3
 [v2.1.0]: https://github.com/nbubna/store/tree/2.1.0

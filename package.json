@@ -118,7 +118,7 @@
   },
   "scripts": {
     "build": "vite build && BUILD_MIN=1 vite build && vite build --config vite.extensions.config.ts && node scripts/copy-extension-types.mjs",
-    "prepublishOnly": "npm run build && npm test && git commit -m \"$npm_package_version\" README.md *.json dist && git tag $npm_package_version && git push && git push --tags",
+    "prepublishOnly": "npm run build && npm test && git commit -m \"$npm_package_version\" README.md *.json && git tag $npm_package_version && git push && git push --tags",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
     "publint": "publint",
@@ -142,6 +142,6 @@
     "vitest": "^3.2.4"
   },
   "dependencies": {
-    "devalue": "^5.8.1"
+    "devalue": "^5.9.4"
   }
 }

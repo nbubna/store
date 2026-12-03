@@ -91,4 +91,26 @@ describe("quota extension", () => {
     expect(first).toHaveBeenCalledTimes(1);
     expect(second).not.toHaveBeenCalled();
   });
+
+  it("rethrows errors that are not quota errors without calling handlers", () => {
+    const handler = vi.fn<QuotaHandler>();
+    store.quota(handler);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("disk failure");
+    });
+    expect(() => store.set("broken", "value")).toThrow("disk failure");
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("treats NS_ERROR_DOM_QUOTA_REACHED as a quota error", () => {
+    const handler = vi.fn<QuotaHandler>(() => true);
+    store.quota(handler);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      const err = new Error("quota");
+      err.name = "NS_ERROR_DOM_QUOTA_REACHED";
+      throw err;
+    });
+    expect(() => store.set("ff", "value")).not.toThrow();
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
 });

@@ -69,3 +69,18 @@ describe("async extension", () => {
     expect(api.async._async).toBe(true);
   });
 });
+
+describe("async extension edge cases", () => {
+  it("skips non-function properties when promisifying an api", () => {
+    const api = {
+      _id: "plain",
+      _area: store._area,
+      _ns: "",
+      plainValue: 5,
+      get: () => 1,
+    };
+    const wrapped = store._.promisify(api) as unknown as Record<string, unknown>;
+    expect(wrapped.plainValue).toBeUndefined();
+    expect(typeof wrapped.get).toBe("function");
+  });
+});

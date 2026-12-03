@@ -1,5 +1,6 @@
 import { store } from "../setup";
 import "../../src/extensions/cookies";
+import { importWithout, withInheritedEnumerable } from "../helpers/import-without-global";
 import { beforeEach, describe, expect, it } from "vitest";
 
 describe("cookies extension", () => {
@@ -59,5 +60,22 @@ describe("cookies extension", () => {
     expect(area.length).toBe(2);
     area.clear();
     expect(area.length).toBe(0);
+  });
+});
+
+describe("cookies extension edge cases", () => {
+  it("counts only own cookies when the object prototype is polluted", () => {
+    store.cookies.set("own", "1");
+    withInheritedEnumerable("inheritedCookie", () => {
+      expect(store.cookies.size()).toBe(1);
+    });
+  });
+
+  it("loads without document and does not register the cookies area", async () => {
+    await importWithout("document", async () => {
+      await import("../../src/extensions/cookies");
+      const fresh = (await import("../../src/store2")).default;
+      expect((fresh as unknown as Record<string, unknown>).cookies).toBeUndefined();
+    });
   });
 });

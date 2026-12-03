@@ -1,11 +1,15 @@
 import { store } from "../setup";
 import "../../src/extensions/cache";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("cache extension", () => {
   beforeEach(() => {
     store.clearAll();
     vi.useRealTimers();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("stores ttl metadata in raw storage", () => {
@@ -80,5 +84,48 @@ describe("cache extension", () => {
       throw err;
     });
     expect(() => store._.set(store._area, "blocked", JSON.stringify("v"))).toThrow("quota");
+  });
+
+  it("retries after evicting expired entries on Firefox-style quota errors", () => {
+    const area = store._area;
+    // oxlint-disable-next-line typescript/unbound-method
+    const nativeSetItem = Storage.prototype.setItem;
+    area.setItem("other", JSON.stringify("keep"));
+    let attempts = 0;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (
+      this: Storage,
+      key: string,
+      value: string,
+    ) {
+      if (this === area && ++attempts === 1) {
+        const err = new Error("quota");
+        err.name = "NS_ERROR_DOM_QUOTA_REACHED";
+        throw err;
+      }
+      return nativeSetItem.call(this, key, value);
+    });
+    vi.spyOn(store._, "cache").mockReturnValue(undefined);
+
+    store._.set(area, "ff", JSON.stringify("v"), 60);
+    expect(attempts).toBe(2);
+  });
+
+  it("rethrows quota errors when no cached entry has expired", () => {
+    const area = store._area;
+    area.setItem("fresh", JSON.stringify("still-valid"));
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      const err = new Error("quota");
+      err.name = "QUOTA_EXCEEDED_ERR";
+      throw err;
+    });
+    vi.spyOn(store._, "cache").mockReturnValue("still-valid");
+    expect(() => store._.set(area, "blocked", JSON.stringify("v"))).toThrow("quota");
+  });
+
+  it("rethrows errors that are not quota errors", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("disk failure");
+    });
+    expect(() => store._.set(store._area, "broken", JSON.stringify("v"))).toThrow("disk failure");
   });
 });

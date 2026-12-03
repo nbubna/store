@@ -94,4 +94,21 @@ describe("overflow extension", () => {
     });
     expect(() => store.set("fail", "value")).toThrow("string failure");
   });
+
+  it("indexes the primary area first and counts overflow in length", () => {
+    store.set("primary", "p");
+    mockPrimaryQuota();
+    store.set("spill", "s");
+
+    const area = store._area;
+    const overflow = store._.overflow(area)!;
+    expect(store._.length(area)).toBe(area.length + overflow.length);
+    expect(store._.key(area, 0)).toBe("primary");
+    expect(store.size()).toBe(2);
+  });
+
+  it("reports plain length when there is no overflow", () => {
+    store.set("solo", 1);
+    expect(store._.length(store._area)).toBe(store._area.length);
+  });
 });

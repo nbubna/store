@@ -1,6 +1,7 @@
 import "./helpers/load-all-extensions";
 import { store } from "./setup";
-import { expect, describe, it } from "vitest";
+import { importWithout, withInheritedEnumerable } from "./helpers/import-without-global";
+import { expect, describe, it, vi } from "vitest";
 
 const API = [
   "get",
@@ -748,5 +749,89 @@ describe("storage events", () => {
     looseEqual(2, received[1].oldValue.b);
     looseEqual(true, received[1].newValue);
     expect(!received[2].newValue).toBe(true);
+  });
+});
+
+describe("store2 edge cases", () => {
+  it("keeps fake storage length stable when overwriting or removing missing keys", () => {
+    const fake = store._.storage("fake-edge");
+    fake.setItem("a", "1");
+    fake.setItem("a", "2");
+    expect(fake.length).toBe(1);
+    expect(fake.getItem("a")).toBe("2");
+    fake.removeItem("missing");
+    expect(fake.length).toBe(1);
+  });
+
+  it("does not overwrite existing properties when registering areas or namespaces", () => {
+    const target = store as unknown as Record<string, unknown>;
+    target.takenArea = "area-value";
+    target.takenNamespace = "namespace-value";
+    try {
+      const registered = store.area("takenArea", store._.storage("taken-area"));
+      expect(registered).not.toBe("area-value");
+      expect(target.takenArea).toBe("area-value");
+
+      const ns = store.namespace("takenNamespace");
+      expect(ns.namespace()).toBe("takenNamespace");
+      expect(target.takenNamespace).toBe("namespace-value");
+    } finally {
+      delete target.takenArea;
+      delete target.takenNamespace;
+    }
+  });
+
+  it("isFake(false) is a no-op when the area was never forced fake", () => {
+    const ns = store.namespace("never-forced");
+    expect(ns.isFake(false)).toBe(false);
+    expect(ns.isFake(true)).toBe(true);
+    expect(ns.isFake(false)).toBe(false);
+  });
+
+  it("setAll reports no change when every value is already stored", () => {
+    expect(store.setAll({ same: 1 })).toBe(true);
+    expect(store.setAll({ same: 1 })).toBeUndefined();
+  });
+
+  it("clearAll ignores inherited enumerable properties on the areas registry", () => {
+    store.set("survivor-check", 1);
+    withInheritedEnumerable("inheritedArea", () => {
+      expect(() => store.clearAll()).not.toThrow();
+    });
+    expect(store.get("survivor-check")).toBeNull();
+  });
+
+  it("maps missing keys to undefined in _out for plain and namespaced stores", () => {
+    const internal = (s: unknown) =>
+      s as { _out(k: string | null | undefined): string | undefined };
+    expect(internal(store)._out(null)).toBeUndefined();
+    expect(internal(store)._out("plain")).toBe("plain");
+    const ns = store.namespace("out-edge");
+    expect(internal(ns)._out(null)).toBeUndefined();
+    expect(internal(ns)._out("elsewhere")).toBeUndefined();
+    expect(internal(ns)._out("out-edge.key")).toBe("key");
+  });
+
+  it("records a pre-existing window.store as a conflict", async () => {
+    const previous = window.store;
+    const marker = { marker: true } as unknown as typeof store;
+    window.store = marker;
+    try {
+      vi.resetModules();
+      const fresh = (await import("../src/store2")).default;
+      expect(fresh._.conflict).toBe(marker);
+    } finally {
+      window.store = previous;
+      vi.resetModules();
+    }
+  });
+
+  it("loads without window or document (Node/SSR)", async () => {
+    const fresh = await importWithout(
+      "window",
+      async () => (await import("../src/store2")).default,
+    );
+    fresh.set("ssr", 1);
+    expect(fresh.get("ssr")).toBe(1);
   });
 });

@@ -1,6 +1,7 @@
 import { store } from "../setup";
 import "../../src/extensions/dom";
-import { beforeEach, describe, expect, it } from "vitest";
+import { importWithout } from "../helpers/import-without-global";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("dom extension", () => {
   beforeEach(() => {
@@ -75,5 +76,24 @@ describe("dom extension", () => {
     expect(block.innerHTML).toBe("plain");
     store._.dom.set(block, { text: "hello" });
     expect(block.innerHTML).toBe('{"text":"hello"}');
+  });
+});
+
+describe("dom extension edge cases", () => {
+  it("binds each node only once", () => {
+    const input = document.createElement("input");
+    input.setAttribute("store", "once");
+    document.body.appendChild(input);
+    const add = vi.spyOn(input, "addEventListener");
+
+    store._.dom.node(input);
+    store._.dom.node(input);
+    expect(add).toHaveBeenCalledTimes(1);
+  });
+
+  it("loads without document", async () => {
+    await importWithout("document", async () => {
+      await expect(import("../../src/extensions/dom")).resolves.toBeDefined();
+    });
   });
 });

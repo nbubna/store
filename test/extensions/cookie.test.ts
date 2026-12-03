@@ -1,5 +1,6 @@
 import { store } from "../setup";
 import "../../src/extensions/cookie";
+import { importWithout, withInheritedEnumerable } from "../helpers/import-without-global";
 import { beforeEach, describe, expect, it } from "vitest";
 
 describe("cookie extension", () => {
@@ -62,5 +63,28 @@ describe("cookie extension", () => {
     expect(area.length).toBe(2);
     area.removeItem("alpha");
     expect(area.getItem("alpha")).toBeNull();
+  });
+});
+
+describe("cookie extension edge cases", () => {
+  it("ignores removeItem when no cookie exists", () => {
+    const area = store._.cookie.area;
+    expect(() => area.removeItem("nothing-here")).not.toThrow();
+    expect(area.length).toBe(0);
+  });
+
+  it("counts only own keys when the object prototype is polluted", () => {
+    store.cookie.set("own", 1);
+    withInheritedEnumerable("inheritedKey", () => {
+      expect(store._.cookie.area.length).toBe(1);
+    });
+  });
+
+  it("loads without document and does not register the cookie area", async () => {
+    await importWithout("document", async () => {
+      await import("../../src/extensions/cookie");
+      const fresh = (await import("../../src/store2")).default;
+      expect((fresh as unknown as Record<string, unknown>).cookie).toBeUndefined();
+    });
   });
 });

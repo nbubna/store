@@ -1,4 +1,5 @@
 import store from "../../src/extensions/proxy";
+import { importWithout } from "../helpers/import-without-global";
 import { beforeEach, describe, expect, it } from "vitest";
 
 describe("proxy extension", () => {
@@ -127,5 +128,29 @@ describe("proxy extension", () => {
 
   it("uses reflect traps for built-in store properties", () => {
     expect("local" in store).toBe(true);
+  });
+});
+
+describe("proxy extension edge cases", () => {
+  it("passes symbol deletes through to the underlying store", () => {
+    const marker = Symbol("proxy-edge");
+    const target = store as unknown as Record<symbol, unknown>;
+    target[marker] = "kept";
+    expect(delete target[marker]).toBe(true);
+    expect(marker in store).toBe(false);
+  });
+
+  it("wraps objects with a null prototype", () => {
+    const bare = Object.create(null) as Record<string, unknown>;
+    bare.value = 1;
+    const wrapped = store._.wrapData(store, "bare", bare) as Record<string, unknown>;
+    wrapped.value = 2;
+    expect(store.get("bare")).toEqual({ value: 2 });
+  });
+
+  it("loads without window", async () => {
+    await importWithout("window", async () => {
+      await expect(import("../../src/extensions/proxy")).resolves.toBeDefined();
+    });
   });
 });

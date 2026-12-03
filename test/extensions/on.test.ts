@@ -210,3 +210,18 @@ describe("on extension", () => {
     await import("../../src/extensions/on");
   });
 });
+
+describe("on extension event info", () => {
+  it("omits storageArea and falls back to uri when the event lacks them", () => {
+    const info = store._.event.call(store, "k", {
+      key: "k",
+      newValue: JSON.stringify(1),
+      oldValue: null,
+      storageArea: null,
+      uri: "http://example.test/page",
+    });
+    expect(info.storageArea).toBeUndefined();
+    expect(info.url).toBe("http://example.test/page");
+    expect(info.newValue).toBe(1);
+  });
+});

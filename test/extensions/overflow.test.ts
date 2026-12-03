@@ -87,4 +87,11 @@ describe("overflow extension", () => {
     });
     expect(() => store.set("fail", "value")).toThrow("disk failure");
   });
+
+  it("rethrows thrown values that are not objects", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw "string failure";
+    });
+    expect(() => store.set("fail", "value")).toThrow("string failure");
+  });
 });

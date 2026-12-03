@@ -30,15 +30,13 @@ function looseNotEqual(actual: unknown, expected: unknown) {
   expect(actual != expected).toBe(true);
 }
 
-function has(key: string, s?: Record<string, unknown>, sn?: string) {
+function has(key: string, s?: Record<string, unknown>, _sn?: string) {
   const target = s || (store as unknown as Record<string, unknown>);
   expect(key in target).toBe(true);
-  void sn;
 }
 
-function is(key: string, expected: unknown, s?: typeof store, sn?: string) {
+function is(key: string, expected: unknown, s?: typeof store, _sn?: string) {
   looseEqual((s || store)[key as keyof typeof store], expected);
-  void sn;
 }
 
 function noval(val: unknown) {
@@ -215,6 +213,7 @@ describe("store2", () => {
     store.remove("key3");
     let first = false;
     let second = false;
+    const unexpected: string[] = [];
     store(function (k, v) {
       if (k === "key") {
         looseEqual(v, "one");
@@ -223,9 +222,10 @@ describe("store2", () => {
         looseEqual(v, 2);
         second = true;
       } else {
-        expect(false).toBe(true);
+        unexpected.push(k);
       }
     });
+    expect(unexpected).toEqual([]);
     expect(first && second).toBe(true);
   });
 

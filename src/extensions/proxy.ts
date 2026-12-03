@@ -217,7 +217,7 @@ const createStore = _.Store as (
 
 _.Store = function (id, area, namespace) {
   return _.wrapStore(createStore(id, area, namespace));
-} as DeveloperTools["Store"];
+};
 
 const proxiedStore = _.wrapStore(store);
 

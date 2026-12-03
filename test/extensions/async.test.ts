@@ -63,8 +63,7 @@ describe("async extension", () => {
       _area: store._area,
       _ns: "getter.",
       get: (key: string, alt?: unknown) => store.get(key, alt),
-      set: (key: string, data: unknown, overwrite?: boolean) =>
-        store.set(key, data, overwrite),
+      set: (key: string, data: unknown, overwrite?: boolean) => store.set(key, data, overwrite),
     });
     getter!.call(api);
     expect(api.async._async).toBe(true);

@@ -46,6 +46,7 @@ describe("cache extension", () => {
 
   it("retries set after evicting expired ttl entries on quota errors", () => {
     const area = store._area;
+    // oxlint-disable-next-line typescript/unbound-method
     const nativeSetItem = Storage.prototype.setItem;
     area.setItem("other", JSON.stringify("keep"));
 

@@ -75,11 +75,7 @@ _.on = function (this: StoreBase, key: string | OnListener, fn?: OnListener) {
       }
       return undefined;
     };
-  window.addEventListener(
-    "storage",
-    (handler[key + "-listener"] = listener),
-    false,
-  );
+  window.addEventListener("storage", (handler[key + "-listener"] = listener), false);
   return this;
 };
 
@@ -128,7 +124,7 @@ _.event = function (this: StoreBase, k: string, e: StorageEvent) {
   return event;
 };
 
-const old = window?.addEventListener ? null : function () {};
+const old = typeof window !== "undefined" && window.addEventListener ? null : function () {};
 _.fn("on", (old ?? _.on) as ExtensionFn);
 _.fn("off", (old ?? _.off) as ExtensionFn);
 _.fn("once", (old ?? _.once) as ExtensionFn);

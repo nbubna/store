@@ -38,6 +38,7 @@
     "dist/**",
     "libs/**",
     "node_modules/**",
+    "integration/**",
     "scripts/**",
     "*.config.ts",
     "vite.extensions.config.ts"

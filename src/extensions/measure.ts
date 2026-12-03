@@ -38,7 +38,9 @@ function put(area: StorageLike, s: string): boolean {
 }
 
 _.fn("remainingSpace", function (this: StoreBase) {
-  const area = (this as StoreMetadata)._area as StorageLike & { remainingSpace?: number };
+  const area = (this as unknown as StoreMetadata)._area as StorageLike & {
+    remainingSpace?: number;
+  };
   return area.remainingSpace;
 });
 

@@ -54,8 +54,8 @@ function create(
   }
   const area = _.inherit(_.storageAPI, { items, length, name });
   if (update) {
-    addUpdateFn(area as Record<string, unknown>, "setItem", update);
-    addUpdateFn(area as Record<string, unknown>, "removeItem", update);
+    addUpdateFn(area as unknown as Record<string, unknown>, "setItem", update);
+    addUpdateFn(area as unknown as Record<string, unknown>, "removeItem", update);
   }
   return area;
 }
@@ -85,7 +85,7 @@ if (store.isFake()) {
       },
       UserDataStorage = function UserDataStorage(this: FakeStorage) {
         return this;
-      } as { new (): FakeStorage };
+      } as unknown as { new (): FakeStorage };
 
     UserDataStorage.prototype = {
       length: wrap(function () {
@@ -118,7 +118,7 @@ if (store.isFake()) {
         }
         this.length = 0;
       }),
-    } as FakeStorage;
+    };
     area = new UserDataStorage();
   } else if (
     "globalStorage" in window &&

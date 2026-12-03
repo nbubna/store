@@ -96,11 +96,12 @@ _.once = function (this: StoreBase, key: string | OnListener, fn?: OnListener) {
   }
   const handler = fn;
   const s = this as OnBoundStore;
-  let listener: OnListener = function (this: StoreBase, ...args: unknown[]) {
-    s.off(key, listener);
+  const k = key as string;
+  const listener = function (this: StoreBase, ...args: unknown[]) {
+    s.off(k, listener);
     return handler.apply(this, args);
-  };
-  return s.on(key, listener);
+  } as unknown as OnListener;
+  return s.on(k, listener);
 };
 
 _.event = function (this: StoreBase, k: string, e: StorageEvent) {

@@ -254,7 +254,7 @@ const _: InternalSupport = {
     keys(this: StoreAPIInternal, fillList?: string[]): string[] {
       return this.each<string[]>((k: string, _v: unknown, list: string[] | undefined) => {
         list!.push(k);
-      }, fillList ?? []);
+      }, fillList ?? []) as unknown as string[];
     },
 
     get(this: StoreAPIInternal, key: string, alt?: unknown): unknown {

@@ -60,7 +60,10 @@ function create(
   return area;
 }
 
-if (store.isFake()) {
+// Browser-only polyfill; importing it in Node/SSR must be a harmless no-op.
+const inBrowser = typeof window !== "undefined" && typeof document !== "undefined";
+
+if (inBrowser && store.isFake()) {
   let area: StorageLike;
 
   if (
@@ -155,7 +158,7 @@ if (store.isFake()) {
   store._area = _.areas.local = area;
 }
 
-if (store.session.isFake()) {
+if (inBrowser && store.session.isFake()) {
   const domain = document.domain;
   const parsed = window.name ? (JSON.parse(window.name) as Record<string, StorageRecord>) : {};
   const sItems = parsed[domain] || {};

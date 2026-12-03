@@ -10,6 +10,7 @@
     "store2": "file:../.."
   },
   "devDependencies": {
+    "@types/node": "^22.20.7",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

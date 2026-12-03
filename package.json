@@ -143,6 +143,11 @@
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
+  "overrides": {
+    "@microsoft/api-extractor": {
+      "minimatch": "^11.0.10"
+    }
+  },
   "engines": {
     "node": ">=20.19.0"
   }

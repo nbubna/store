@@ -155,6 +155,7 @@ Contributions are welcome!
 
 ### Useful
 
+- `store2/devalue` - Store rich values (`Date`, `Map`, `Set`, `undefined`, `BigInt`, circular references, etc.) using [devalue](https://github.com/sveltejs/devalue) instead of JSON. Existing JSON data is still read correctly. Opt-in; custom `store._.replace`/`store._.revive` functions take precedence.
 - `store2/cache` - To make data expire, pass a number of seconds as the overwrite (third) param on `set()` calls
 - `store2/on` - Superior storage event handling (per key, per namespace, etc)
 - `store2/proxy` - Get/set via properties, not functions (e.g. `store.foo = 1`, `store.foo++`, `delete store.foo`)

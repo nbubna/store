@@ -13,7 +13,9 @@ export default defineConfig({
     dts({
       entryRoot: "src",
       include: ["src/store2.ts", "src/types.ts", "src/globals.d.ts"],
-      bundleTypes: true,
+      // unplugin-dts points API Extractor at the installed `typescript` package, which is the
+      // native TS 7 compiler without lib files. Let API Extractor use its own bundled TypeScript.
+      bundleTypes: { invokeOptions: { typescriptCompilerFolder: undefined } },
       insertTypesEntry: true,
     }),
   ],

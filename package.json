@@ -143,6 +143,6 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "devalue": "^5.9.4"
+    "devalue": "^6.0.4"
   }
 }

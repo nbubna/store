@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 import { resolve } from "node:path";
-import pkg from "./package.json";
+import pkg from "./package.json" with { type: "json" };
 
 export default defineConfig({
   define: {
@@ -8,7 +8,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      store2: resolve(__dirname, "src/store2.ts"),
+      store2: resolve(import.meta.dirname, "src/store2.ts"),
     },
   },
   server: {

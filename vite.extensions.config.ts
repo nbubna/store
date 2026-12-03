@@ -1,9 +1,9 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
 import fs from "node:fs";
-import pkg from "./package.json";
+import pkg from "./package.json" with { type: "json" };
 
-const extDir = resolve(__dirname, "src/extensions");
+const extDir = resolve(import.meta.dirname, "src/extensions");
 const entries = Object.fromEntries(
   fs
     .readdirSync(extDir)
@@ -20,7 +20,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      store2: resolve(__dirname, "src/store2.ts"),
+      store2: resolve(import.meta.dirname, "src/store2.ts"),
     },
   },
   build: {
@@ -31,7 +31,7 @@ export default defineConfig({
       formats: ["es"],
       fileName: (_format, entryName) => `${entryName}.mjs`,
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: ["store2"],
     },
   },

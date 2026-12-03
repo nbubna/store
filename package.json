@@ -139,7 +139,7 @@
     "publint": "^0.3.25",
     "typescript": "^5.8.3",
     "unplugin-dts": "^1.1.2",
-    "vite": "^6.3.5",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
   "dependencies": {

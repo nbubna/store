@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
 import dts from "unplugin-dts/vite";
-import pkg from "./package.json";
+import pkg from "./package.json" with { type: "json" };
 
 const banner = `/*! ${pkg.name} - v${pkg.version} - ${new Date().toISOString().slice(0, 10)}
 * Copyright (c) ${new Date().getFullYear()} ${(pkg.author as { name: string }).name}; Licensed ${pkg.license} */\n`;
@@ -22,10 +22,10 @@ export default defineConfig({
   },
   build: {
     emptyOutDir: !minBuild,
-    minify: minBuild ? "esbuild" : false,
+    minify: minBuild,
     sourcemap: true,
     lib: {
-      entry: resolve(__dirname, "src/store2.ts"),
+      entry: resolve(import.meta.dirname, "src/store2.ts"),
       name: "store",
       formats: minBuild ? ["iife"] : ["es", "iife"],
       fileName: (format) => {
@@ -34,9 +34,11 @@ export default defineConfig({
         return "store2.js";
       },
     },
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         banner,
+        comments: { legal: true },
+        strict: true,
       },
     },
   },

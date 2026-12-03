@@ -1,6 +1,6 @@
 {
-  "indentStyle": "space",
-  "indentWidth": 4,
-  "lineWidth": 120,
+  "useTabs": false,
+  "tabWidth": 2,
+  "printWidth": 100,
   "semi": true
 }

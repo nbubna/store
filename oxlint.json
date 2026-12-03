@@ -22,11 +22,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "src/extensions/on.ts",
-        "src/extensions/onlyreal.ts",
-        "src/extensions/quota.ts"
-      ],
+      "files": ["src/extensions/on.ts", "src/extensions/onlyreal.ts", "src/extensions/quota.ts"],
       "rules": {
         "typescript/unbound-method": "off"
       }
@@ -45,5 +41,5 @@
     "scripts/**",
     "*.config.ts",
     "vite.extensions.config.ts"
-  ],
+  ]
 }

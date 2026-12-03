@@ -421,12 +421,10 @@ describe("store2", () => {
     };
     function reviver(key: string, value: unknown) {
       if (key === "rich") {
-        const rich = new (
-          RichType as unknown as new () => Record<string, unknown> & {
-            set: (k: string, v: unknown) => void;
-            get: (k: string) => unknown;
-          }
-        )();
+        const rich = new (RichType as unknown as new () => Record<string, unknown> & {
+          set: (k: string, v: unknown) => void;
+          get: (k: string) => unknown;
+        })();
         Object.keys(value as object).forEach(function (k) {
           rich.set(k, (value as Record<string, unknown>)[k]);
         });

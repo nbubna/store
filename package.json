@@ -3,27 +3,36 @@
   "version": "3.0.0",
   "description": "Better localStorage",
   "keywords": [
-    "localStorage",
-    "sessionStorage",
     "json",
+    "localStorage",
     "namespace",
+    "sessionStorage",
     "store"
   ],
+  "homepage": "https://github.com/nbubna/store#readme",
+  "bugs": {
+    "url": "http://github.com/nbubna/store/issues",
+    "email": "nathan@esha.com"
+  },
+  "license": "MIT",
   "author": {
     "name": "Nathan Bubna",
     "email": "nathan@esha.com",
     "url": "http://www.esha.com/"
   },
-  "homepage": "https://github.com/nbubna/store#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/nbubna/store.git"
+  },
+  "files": [
+    "dist",
+    "MIGRATION-v3.md"
+  ],
   "type": "module",
   "sideEffects": [
     "./dist/extensions/**",
     "./dist/store2.js",
     "./dist/store2.min.js"
-  ],
-  "files": [
-    "dist",
-    "MIGRATION-v3.md"
   ],
   "main": "./dist/store2.mjs",
   "module": "./dist/store2.mjs",
@@ -104,18 +113,6 @@
       "default": "./dist/extensions/quota.mjs"
     }
   },
-  "bugs": {
-    "url": "http://github.com/nbubna/store/issues",
-    "email": "nathan@esha.com"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+ssh://git@github.com/nbubna/store.git"
-  },
-  "license": "MIT",
-  "engines": {
-    "node": ">=20.19.0"
-  },
   "scripts": {
     "build": "vite build && BUILD_MIN=1 vite build && vite build --config vite.extensions.config.ts && node scripts/copy-extension-types.mjs",
     "prepublishOnly": "npm run build && npm test && git commit -m \"$npm_package_version\" README.md *.json && git tag $npm_package_version && git push && git push --tags",
@@ -128,12 +125,15 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check"
   },
+  "dependencies": {
+    "devalue": "^6.0.4"
+  },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@microsoft/api-extractor": "^7.60.2",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^29.1.1",
-    "oxfmt": "^0.16.0",
+    "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
     "publint": "^0.3.25",
@@ -142,7 +142,7 @@
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
-  "dependencies": {
-    "devalue": "^6.0.4"
+  "engines": {
+    "node": ">=20.19.0"
   }
 }

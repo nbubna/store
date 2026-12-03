@@ -1,14 +1,17 @@
 # Contributing
 
 ## Important notes
+
 Please don't edit files in the `dist` subdirectory. It is generated via Vite (`npm run build`), is not tracked in git, and is published to npm only. You'll find source code in the `src` subdirectory!
 
 ### Code style
+
 Regarding code style like indentation and whitespace, **follow the conventions you see used in the source already.**
 
 Run `npm run lint` and `npm run format:check` before submitting changes.
 
 ## Modifying the code
+
 First, ensure that you have the latest [Node.js](http://nodejs.org/) and [npm](http://npmjs.org/) installed.
 Development needs Node.js **22.12 or newer** (Vitest 5 requirement); the published library itself supports Node 20.19+.
 `vitest.config.ts` passes `--no-experimental-webstorage` to test workers so Node 25+'s built-in `localStorage` does not shadow jsdom's (works on all platforms, however you run Vitest).

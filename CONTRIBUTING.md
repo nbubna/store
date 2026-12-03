@@ -11,7 +11,7 @@ Run `npm run lint` and `npm run format:check` before submitting changes.
 ## Modifying the code
 First, ensure that you have the latest [Node.js](http://nodejs.org/) and [npm](http://npmjs.org/) installed.
 Development needs Node.js **22.12 or newer** (Vitest 5 requirement); the published library itself supports Node 20.19+.
-`npm test` sets `--no-experimental-webstorage` so Node 25+'s built-in `localStorage` does not shadow jsdom's; run tests via `npm test`, not bare `vitest`.
+`vitest.config.ts` passes `--no-experimental-webstorage` to test workers so Node 25+'s built-in `localStorage` does not shadow jsdom's (works on all platforms, however you run Vitest).
 
 1. Fork and clone the repo.
 1. Run `npm install` to install all dependencies.

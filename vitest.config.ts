@@ -15,6 +15,8 @@ export default defineConfig({
     host: "127.0.0.1",
   },
   test: {
+    // Node 25+ ships a built-in localStorage global that shadows the jsdom one.
+    execArgv: ["--no-experimental-webstorage"],
     environment: "jsdom",
     environmentOptions: {
       jsdom: {

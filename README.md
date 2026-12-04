@@ -109,7 +109,7 @@ All the specific `get`, `set`, etc. functions are available on `store.session`, 
 
 [storage]: http://dev.w3.org/html5/webstorage/#the-storage-interface
 
-If you want to put stored data from different pages or areas f your site into separate namespaces,
+If you want to put stored data from different pages or areas of your site into separate namespaces,
 the `store.namespace(ns)` function is your friend:
 
 ```javascript

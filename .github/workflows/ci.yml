@@ -17,6 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { os: ubuntu-latest, node: 22.12.0 } # the minimum supported version (engines)
           - { os: ubuntu-latest, node: 22 }
           - { os: ubuntu-latest, node: 24 }
           - { os: ubuntu-latest, node: 26 }

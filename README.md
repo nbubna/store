@@ -211,6 +211,17 @@ const widgetStore = store.namespace("widget");
 widgetStore.falsy("state"); // returns true
 ```
 
+Extensions are meant to build on each other, so the helpers they add to `store._` are fair game for yours too, as long as you import the extension first. For example, `store2/cache` adds `_.flush(area[, owns])`, which removes the expired entries from a storage area and returns how many it removed. `owns` is an optional filter on the raw key, which is how `store.flush()` limits itself to one namespace:
+
+```javascript
+import "store2/cache";
+
+store._.flush(localStorage); // removes every expired entry in localStorage, returns the count
+store._.flush(localStorage, (key) => key.startsWith("cart.")); // only the "cart." namespace
+```
+
+Other helpers worth knowing about: `_.isQuotaError(e)` (core) recognizes "storage is full" errors in any browser; `store2/on` adds `_.dispatch(area, key, oldValue, newValue)` and `_.onWrite(area, key, write)` so that writes your extension makes can be announced to `{ inTab: true }` listeners. To change how storage is read or written, wrap `_.get`, `_.set`, `_.remove`, `_.key`, `_.length` or `_.clear` (the cache, overflow and on extensions all do) rather than touching `localStorage` directly, and your extension will compose with the others.
+
 ## Release History
 
 See [CHANGELOG.md](https://github.com/nbubna/store/blob/develop/CHANGELOG.md) for what changed in each release, and [MIGRATION-v3.md](./MIGRATION-v3.md) if you are upgrading from 2.x.

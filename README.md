@@ -5,7 +5,7 @@ Download: [store2.min.js on jsDelivr][jsdelivr] · [unpkg][unpkg]
 [NPM][npm]: `npm install store2`  
 [NuGet][]: `Install-Package store2`
 
-> **ESM only:** `import store from 'store2'`. Node **≥ 20.19.0** (`require('store2')` works via [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require) as `require('store2').default`). Script tags: `store2.js` / `store2.min.js`. See [MIGRATION-v3.md](./MIGRATION-v3.md) if upgrading from older releases.
+> **ESM only:** `import store from 'store2'`. Node **≥ 22.12.0** (`require('store2')` works via [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require) as `require('store2').default`). Script tags: `store2.js` / `store2.min.js`. See [MIGRATION-v3.md](./MIGRATION-v3.md) if upgrading from older releases.
 
 [NuGet]: http://nuget.org/packages/store2/
 [jsdelivr]: https://cdn.jsdelivr.net/npm/store2/dist/store2.min.js
@@ -213,67 +213,4 @@ widgetStore.falsy("state"); // returns true
 
 ## Release History
 
-- 2010-02-10 v0.1 (extraction from esha.js)
-- 2010-05-25 v1.0 (internal release)
-- 2013-04-09 [v2.0.3][] (public) - First GitHub release
-- 2013-04-20 [v2.1.0][] (public) - Drops flawed/confusing/unused key(i) method, fixes extension problems.
-- 2013-04-30 [v2.1.1][] (public) - Browserify (and friends) support (module.exports = store)
-- 2013-05-30 [v2.1.2][] (public) - Component support (old component.json is now bower.json)
-- 2014-03-10 [v2.1.6][] (public) - AMD support and Component improvements
-- 2015-02-02 [v2.2.0][] (public) - Change store.cache.js to use seconds, not minutes.
-- 2015-05-05 [v2.2.1][] (public) - node.js compatibility
-- 2015-05-08 [v2.2.2][] (public) - Always expose global to allow extensions to always work.
-- 2015-05-22 [v2.3.0][] (public) - Use fake storage for Safari private mode (instead of letting quota exceptions go)
-- 2015-10-27 [v2.3.2][] (public) - Add source map
-- 2017-01-04 [v2.4.0][] (public) - Add store.transact(key, fn[, alt])
-- 2017-01-09 [v2.5.0][] (public) - Update for issue #34; new extensions (array, dot, and deep); only expose global in non-AMD/CommonJS environments (PR #35)
-- 2017-08-09 [v2.5.2][] (public) - Fix `clear()` in fake storage (thx to Martin Kluska)
-- 2018-01-18 [v2.5.11][] (public) - Add `index.d.ts` in root to provide TypeScript support
-- 2018-01-23 [v2.6.0][] (public) - Support `each(fn,value)`, `getAll(fillObj)`, and `keys(fillList)` to support some advanced/corner cases
-- 2018-11-15 [v2.7.1][] (public) - Add `add(key, data)` for common case of saving a combination of existing and new data. Fix issue #60.
-- 2019-07-23 [v2.8.0][] (public) - Add `store(fn)` shortcut for `store.each`, copy properties when inheriting, and make `store.each(fn, fill)` always send fill as 3rd arg instead of replacing values.
-- 2019-08-21 [v2.9.0][] (public) - Add store.remove(key, alt) to match behavior of store.get(key, alt) (Issue #68)
-- 2019-09-27 [v2.10.0][] (public) - Add `store.page` to provide page scope storage to complement local and session scope storage. (Issue #69)
-- 2020-03-23 [v2.11.0][] (public) - Add `store.get(key, reviveFn)` and ```store._.revive`` to support parsing for rich types (e.g. Date)
-- 2020-04-14 [v2.11.1][] (public) - Fix falsey alt value support in `store.get(key, alt)`
-- 2020-05-11 [v2.11.2][] (public) - Fix missing TS declaration of new page scope storage.
-- 2020-08-12 [v2.12.0][] (public) - PRs for better Storage typing, better testKey, and dev dependency updates.
-- 2021-12-16 [v2.13.1][] (public) - Add `store.set(key, value, replacerFn)`, `store._replace`, and `isFake([force])` to support stringifying rich types and easier testing. And cookie-based extensions for using store backed by a single 'store' cookie or store API for all cookies.
-- 2022-03-14 [v2.13.2][] (public) - Restore missing TS declaration of store.area(id[, area])
-- 2022-05-11 [v2.14.0][] (public) - Allow namespace delimiter to be changed via store._.nsdelim
-- 2022-07-14 [v2.14.1][] (public) - Fix change to `set` that broke store.cache.js, and allow namespace delimiter to be passed to `namespace(name, thisAreaOnly, delim)` for a single namespace, to avoid conflicts.
-- 2022-07-18 [v2.14.2][] (public) - Fix typo in `index.d.ts` typings.
-- 2024-02-14 [v2.14.3][] (public) - Cut license options to just MIT, also removed Bower and Component support since those are long dead.
-- 2024-12-26 [v2.14.4][] (public) - Remove use of eval from store.deep.js
-- 2026-12-02 [v3.0.0][] (public) - **Major:** ESM-only distribution (`.mjs`); TypeScript source and rolled-up types; Vite build; Vitest test suite; `oxlint` (type-aware) + `oxfmt` in CI; Node **≥ 20.19.0**; extensions rebuilt as `dist/extensions/*.mjs` with typed subpath exports; new **`devalue`** extension (rich serialization via [devalue](https://github.com/sveltejs/devalue)); new **`proxy`** extension (property-access wrapper with recursive object/array commit); `deep` retains eval-free path parsing; `bind` and `dot` deprecated; **`old`** extension deprecated (legacy IE polyfill, will be removed); see [MIGRATION-v3.md](./MIGRATION-v3.md)
-
-[v2.0.3]: https://github.com/nbubna/store/tree/2.0.3
-[v2.1.0]: https://github.com/nbubna/store/tree/2.1.0
-[v2.1.1]: https://github.com/nbubna/store/tree/2.1.1
-[v2.1.2]: https://github.com/nbubna/store/tree/2.1.2
-[v2.1.6]: https://github.com/nbubna/store/tree/2.1.6
-[v2.2.0]: https://github.com/nbubna/store/tree/2.2.0
-[v2.2.1]: https://github.com/nbubna/store/tree/2.2.1
-[v2.2.2]: https://github.com/nbubna/store/tree/2.2.2
-[v2.3.0]: https://github.com/nbubna/store/tree/2.3.0
-[v2.3.2]: https://github.com/nbubna/store/tree/2.3.2
-[v2.4.0]: https://github.com/nbubna/store/tree/2.4.0
-[v2.5.0]: https://github.com/nbubna/store/tree/2.5.0
-[v2.5.2]: https://github.com/nbubna/store/tree/2.5.2
-[v2.5.11]: https://github.com/nbubna/store/tree/2.5.11
-[v2.6.0]: https://github.com/nbubna/store/tree/2.6.0
-[v2.7.1]: https://github.com/nbubna/store/tree/2.7.1
-[v2.8.0]: https://github.com/nbubna/store/tree/2.8.0
-[v2.9.0]: https://github.com/nbubna/store/tree/2.9.0
-[v2.10.0]: https://github.com/nbubna/store/tree/2.10.0
-[v2.11.1]: https://github.com/nbubna/store/tree/2.11.1
-[v2.11.2]: https://github.com/nbubna/store/tree/2.11.2
-[v2.12.0]: https://github.com/nbubna/store/tree/2.12.0
-[v2.13.1]: https://github.com/nbubna/store/tree/2.13.1
-[v2.13.2]: https://github.com/nbubna/store/tree/2.13.2
-[v2.14.0]: https://github.com/nbubna/store/tree/2.14.0
-[v2.14.1]: https://github.com/nbubna/store/tree/2.14.1
-[v2.14.2]: https://github.com/nbubna/store/tree/2.14.2
-[v2.14.3]: https://github.com/nbubna/store/tree/2.14.3
-[v2.14.4]: https://github.com/nbubna/store/tree/2.14.4
-[v3.0.0]: https://github.com/nbubna/store/tree/3.0.0
+See [CHANGELOG.md](https://github.com/nbubna/store/blob/develop/CHANGELOG.md) for what changed in each release, and [MIGRATION-v3.md](./MIGRATION-v3.md) if you are upgrading from 2.x.

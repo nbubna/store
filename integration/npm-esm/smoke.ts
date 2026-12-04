@@ -5,6 +5,9 @@ import { readFileSync } from "node:fs";
 import store from "store2";
 import "store2/cache";
 import "store2/on";
+import "store2/quota";
+import "store2/cookie";
+import "store2/cookies";
 import proxyStore from "store2/proxy";
 import type { Store } from "store2";
 
@@ -23,6 +26,37 @@ if (payload?.ok !== true) {
 cacheStore.set("ttl-key", "value", 60);
 if (cacheStore.get("ttl-key") !== "value") {
   throw new Error("store2/cache extension failed");
+}
+
+// The published declarations for newer APIs must typecheck for consumers, not just inside this
+// repo. This needs a browser, so it is typechecked here but never called.
+export function typeSurface() {
+  const onChange = (e: { key: string; inTab?: boolean; originalEvent?: StorageEvent }) => {
+    void [e.key, e.inTab, e.originalEvent];
+  };
+  store.on("typed", onChange, { inTab: true });
+  store.once("typed", onChange, { inTab: true });
+  store.off("typed", onChange);
+  window.addEventListener("store:change", (e) => {
+    const { area, key, oldValue, newValue } = e.detail;
+    void [area, key, oldValue, newValue];
+  });
+  const live: string | null = store._.getLive(localStorage, "typed");
+  const dispatched: boolean = store._.dispatch(localStorage, "typed", live, null);
+  const written: number = store._.onWrite(localStorage, "typed", () => 1);
+  void [dispatched, written];
+  void [store.cookie.get("typed"), store.cookies.get("typed")];
+}
+
+// These work in plain Node too (fake storage).
+const flushed: number = store.flush();
+const flushedEverywhere: number = store.flushAll();
+store.quota((_error, _area, key) => key === "never");
+if (flushed !== 0 || flushedEverywhere !== 0) {
+  throw new Error("store2/cache flush failed");
+}
+if (!store._.isQuotaError(new DOMException("full", "QuotaExceededError"))) {
+  throw new Error("store._.isQuotaError failed");
 }
 
 proxyStore.demo = "proxy";

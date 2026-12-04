@@ -103,8 +103,9 @@ export interface StoreMetadata {
   _async?: boolean;
 }
 
-export type Store = StoreBase & {
+/** An interface, not a type alias, so extensions can add members with `declare module "store2"`. */
+export interface Store extends StoreBase, StoreMetadata {
   local: StoreBase;
   session: StoreBase;
   page: StoreBase;
-} & StoreMetadata;
+}

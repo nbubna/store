@@ -32,6 +32,7 @@ Release candidates are published under the `next` dist-tag.
 ### Fixed
 
 - `store2/quota` handlers now run for the `QuotaExceededError` that current browsers throw. Before, only the legacy `QUOTA_EXCEEDED_ERR` and `NS_ERROR_DOM_QUOTA_REACHED` names matched, so handlers never fired.
+- Types: `Store` is now an interface, so the `declare module "store2"` additions from `store2/quota`, `store2/cookie` and `store2/cookies` (`store.quota`, `store.cookie`, `store.cookies`) actually apply to consumers. They were silently ignored before.
 - `store2/cache` removes expired entries through `_.remove`, so other extensions (like overflow) see the removal.
 
 ### Deprecated

@@ -13,7 +13,7 @@ Run `npm run lint` and `npm run format:check` before submitting changes.
 ## Modifying the code
 
 First, ensure that you have the latest [Node.js](http://nodejs.org/) and [npm](http://npmjs.org/) installed.
-Development needs Node.js **22.12 or newer** (Vitest 5 requirement); the published library itself supports Node 20.19+.
+Node.js **22.12 or newer** is required, both for development (a Vitest 5 requirement) and for the published library.
 `vitest.config.ts` passes `--no-experimental-webstorage` to test workers so Node 25+'s built-in `localStorage` does not shadow jsdom's (works on all platforms, however you run Vitest).
 The project uses TypeScript 7 (native compiler) for `npm run typecheck`. `@typescript/typescript6` is installed alongside it because declaration bundling (`unplugin-dts`) still needs the JavaScript compiler API; `npm run typecheck` calls TypeScript 7's `tsc` directly because the TS 6 package also registers a `tsc` bin.
 

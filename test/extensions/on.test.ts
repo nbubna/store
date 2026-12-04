@@ -647,7 +647,7 @@ describe("on extension utilities on _", () => {
     });
   });
 
-  describe("_.announce", () => {
+  describe("_.dispatch", () => {
     function captureChanges() {
       const seen: CustomEvent[] = [];
       const capture = (e: Event) => seen.push(e as CustomEvent);
@@ -658,7 +658,7 @@ describe("on extension utilities on _", () => {
 
     it("dispatches a store:change event and returns true when the values differ", () => {
       const seen = captureChanges();
-      expect(_.announce(localStorage, "k", "1", "2")).toBe(true);
+      expect(_.dispatch(localStorage, "k", "1", "2")).toBe(true);
       expect(seen).toHaveLength(1);
       expect(seen[0].detail).toEqual({
         area: localStorage,
@@ -670,15 +670,15 @@ describe("on extension utilities on _", () => {
 
     it("announces additions and removals, where one side is null", () => {
       const seen = captureChanges();
-      expect(_.announce(localStorage, "k", null, "1")).toBe(true);
-      expect(_.announce(localStorage, "k", "1", null)).toBe(true);
+      expect(_.dispatch(localStorage, "k", null, "1")).toBe(true);
+      expect(_.dispatch(localStorage, "k", "1", null)).toBe(true);
       expect(seen).toHaveLength(2);
     });
 
     it("dispatches nothing and returns false when the values are the same", () => {
       const seen = captureChanges();
-      expect(_.announce(localStorage, "k", "1", "1")).toBe(false);
-      expect(_.announce(localStorage, "k", null, null)).toBe(false);
+      expect(_.dispatch(localStorage, "k", "1", "1")).toBe(false);
+      expect(_.dispatch(localStorage, "k", null, null)).toBe(false);
       expect(seen).toHaveLength(0);
     });
 
@@ -686,23 +686,23 @@ describe("on extension utilities on _", () => {
       const fn = vi.fn<Handler>();
       watch("custom", fn);
       localStorage.setItem("custom", JSON.stringify("direct"));
-      _.announce(localStorage, "custom", null, JSON.stringify("direct"));
+      _.dispatch(localStorage, "custom", null, JSON.stringify("direct"));
       expect(fn).toHaveBeenCalledTimes(1);
       expect(fn.mock.calls[0][0].newValue).toBe("direct");
       expect(fn.mock.calls[0][0].inTab).toBe(true);
     });
   });
 
-  describe("_.live", () => {
+  describe("_.getLive", () => {
     it("returns the raw stored string, or null when there is none", () => {
       localStorage.setItem("k", JSON.stringify({ a: 1 }));
-      expect(_.live(localStorage, "k")).toBe('{"a":1}');
-      expect(_.live(localStorage, "missing")).toBeNull();
+      expect(_.getLive(localStorage, "k")).toBe('{"a":1}');
+      expect(_.getLive(localStorage, "missing")).toBeNull();
     });
 
     it("reads through _.get, so extensions that hook it are honored", () => {
       const get = vi.spyOn(_, "get").mockReturnValue("hooked");
-      expect(_.live(localStorage, "anything")).toBe("hooked");
+      expect(_.getLive(localStorage, "anything")).toBe("hooked");
       expect(get).toHaveBeenCalledWith(localStorage, "anything");
     });
 
@@ -710,7 +710,7 @@ describe("on extension utilities on _", () => {
       const fn = vi.fn<Handler>();
       watch("stale", fn);
       localStorage.setItem("stale", expiredRaw("old"));
-      expect(_.live(localStorage, "stale")).toBeNull();
+      expect(_.getLive(localStorage, "stale")).toBeNull();
       expect(localStorage.getItem("stale")).toBeNull();
       expect(fn).not.toHaveBeenCalled();
     });
@@ -721,17 +721,17 @@ describe("on extension utilities on _", () => {
       vi.spyOn(_, "get").mockImplementationOnce(() => {
         throw new Error("read failed");
       });
-      expect(() => _.live(localStorage, "k")).toThrow("read failed");
+      expect(() => _.getLive(localStorage, "k")).toThrow("read failed");
       store.set("k", 1);
       expect(fn).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe("_.liveAll", () => {
+  describe("_.getLiveAll", () => {
     it("returns every live key with its raw value", () => {
       store.set("a", 1);
       store.set("b", "two");
-      const all = _.liveAll(localStorage);
+      const all = _.getLiveAll(localStorage);
       expect(all.toSorted()).toEqual([
         ["a", "1"],
         ["b", '"two"'],
@@ -743,40 +743,40 @@ describe("on extension utilities on _", () => {
         localStorage.setItem(`stale${i}`, expiredRaw(i));
       }
       store.set("fresh", 1);
-      expect(_.liveAll(localStorage)).toEqual([["fresh", "1"]]);
+      expect(_.getLiveAll(localStorage)).toEqual([["fresh", "1"]]);
       expect(localStorage.length).toBe(1);
     });
 
     it("returns an empty list for an empty area", () => {
-      expect(_.liveAll(_.storage("empty"))).toEqual([]);
+      expect(_.getLiveAll(_.storage("empty"))).toEqual([]);
     });
 
-    it("walks the area through _.length, _.key and _.live", () => {
+    it("walks the area through _.length, _.key and _.getLive", () => {
       store.set("a", 1);
       const length = vi.spyOn(_, "length");
       const key = vi.spyOn(_, "key");
-      const live = vi.spyOn(_, "live");
-      _.liveAll(localStorage);
+      const live = vi.spyOn(_, "getLive");
+      _.getLiveAll(localStorage);
       expect(length).toHaveBeenCalledWith(localStorage);
       expect(key).toHaveBeenCalledWith(localStorage, 0);
       expect(live).toHaveBeenCalledWith(localStorage, "a");
     });
   });
 
-  describe("_.track", () => {
+  describe("_.onWrite", () => {
     it("just runs the write, with no extra reads, while nobody is watching", () => {
       expect(_.watching).toBe(0);
-      const live = vi.spyOn(_, "live");
-      const announce = vi.spyOn(_, "announce");
-      expect(_.track(localStorage, "k", () => "result")).toBe("result");
+      const live = vi.spyOn(_, "getLive");
+      const announce = vi.spyOn(_, "dispatch");
+      expect(_.onWrite(localStorage, "k", () => "result")).toBe("result");
       expect(live).not.toHaveBeenCalled();
       expect(announce).not.toHaveBeenCalled();
     });
 
     it("announces the change a write makes to the key, and returns the write's result", () => {
       watch("other", () => {});
-      const announce = vi.spyOn(_, "announce");
-      const result = _.track(localStorage, "k", () => {
+      const announce = vi.spyOn(_, "dispatch");
+      const result = _.onWrite(localStorage, "k", () => {
         localStorage.setItem("k", JSON.stringify(1));
         return "done";
       });
@@ -788,7 +788,7 @@ describe("on extension utilities on _", () => {
       localStorage.setItem("k", JSON.stringify(1));
       const fn = vi.fn<Handler>();
       watch("k", fn);
-      _.track(localStorage, "k", () => localStorage.setItem("k", JSON.stringify(1)));
+      _.onWrite(localStorage, "k", () => localStorage.setItem("k", JSON.stringify(1)));
       expect(fn).not.toHaveBeenCalled();
     });
 
@@ -796,37 +796,37 @@ describe("on extension utilities on _", () => {
       const fn = vi.fn<Handler>();
       watch("k", fn);
       expect(() =>
-        _.track(localStorage, "k", () => {
+        _.onWrite(localStorage, "k", () => {
           throw new Error("write failed");
         }),
       ).toThrow("write failed");
       expect(fn).not.toHaveBeenCalled();
     });
 
-    it("reads and announces through _.live and _.announce, so extensions can hook them", () => {
+    it("reads and announces through _.getLive and _.dispatch, so extensions can hook them", () => {
       watch("other", () => {});
-      const live = vi.spyOn(_, "live");
-      const announce = vi.spyOn(_, "announce").mockReturnValue(false);
-      _.track(localStorage, "k", () => localStorage.setItem("k", JSON.stringify(1)));
+      const live = vi.spyOn(_, "getLive");
+      const announce = vi.spyOn(_, "dispatch").mockReturnValue(false);
+      _.onWrite(localStorage, "k", () => localStorage.setItem("k", JSON.stringify(1)));
       expect(live).toHaveBeenCalledTimes(2);
       expect(announce).toHaveBeenCalledTimes(1);
     });
 
-    it("is quiet while _.live is reading, so lazy expiry does not announce", () => {
+    it("is quiet while _.getLive is reading, so lazy expiry does not announce", () => {
       const fn = vi.fn<Handler>();
       watch("stale", fn);
       localStorage.setItem("stale", expiredRaw("old"));
-      const announce = vi.spyOn(_, "announce");
+      const announce = vi.spyOn(_, "dispatch");
       store.get("stale");
       expect(announce).not.toHaveBeenCalledWith(localStorage, "stale", expect.anything(), null);
       expect(fn).not.toHaveBeenCalled();
     });
   });
 
-  describe("_.trackAll", () => {
+  describe("_.onWriteAll", () => {
     it("just runs the write while nobody is watching", () => {
-      const liveAll = vi.spyOn(_, "liveAll");
-      expect(_.trackAll(localStorage, () => "result")).toBe("result");
+      const liveAll = vi.spyOn(_, "getLiveAll");
+      expect(_.onWriteAll(localStorage, () => "result")).toBe("result");
       expect(liveAll).not.toHaveBeenCalled();
     });
 
@@ -834,8 +834,8 @@ describe("on extension utilities on _", () => {
       store.set("a", 1);
       store.set("b", 2);
       watch("a", () => {});
-      const announce = vi.spyOn(_, "announce");
-      const result = _.trackAll(localStorage, () => {
+      const announce = vi.spyOn(_, "dispatch");
+      const result = _.onWriteAll(localStorage, () => {
         localStorage.clear();
         return "cleared";
       });
@@ -851,7 +851,7 @@ describe("on extension utilities on _", () => {
       const fn = vi.fn<Handler>();
       watch("kept", fn);
       watch("stale", fn);
-      _.trackAll(localStorage, () => {});
+      _.onWriteAll(localStorage, () => {});
       expect(fn).not.toHaveBeenCalled();
     });
   });

@@ -23,9 +23,9 @@
  * an entry that an extension (like cache) reports as gone counts as absent, and its removal is not
  * announced.
  *
- * For extensions: the building blocks are on `_`. Wrap your own writes in `_.track(area, key, fn)`
- * (or `_.trackAll(area, fn)`) to have them announced, or call `_.announce(area, key, old, new)`
- * yourself. `_.live`/`_.liveAll` read values the way announcements do, `_.watching` is the number
+ * For extensions: the building blocks are on `_`. Wrap your own writes in `_.onWrite(area, key, fn)`
+ * (or `_.onWriteAll(area, fn)`) to have them announced, or call `_.dispatch(area, key, old, new)`
+ * yourself. `_.getLive`/`_.getLiveAll` read values the way announcements do, `_.watching` is the number
  * of in-tab listeners, and `_.listener`/`_.listen`/`_.unlisten`/`_.onArgs` are what on/off use.
  *
  * Status: USEFUL - useful, if you aren't using IE8 or worse
@@ -91,7 +91,7 @@ export type OnExtensions = {
   once(this: StoreBase, key: string, fn: OnListener, opts?: OnOptions): StoreBase;
   once(this: StoreBase, fn: OnListener, opts?: OnOptions): StoreBase;
   event(this: StoreBase, k: string, e: ChangeLike, inTab?: boolean): StorageEventInfo;
-  /** Number of in-tab listeners. While it is 0, track and trackAll just run the write. */
+  /** Number of in-tab listeners. While it is 0, onWrite and onWriteAll just run the write. */
   watching: number;
   /** Reads (key, fn[, opts]) or (fn[, opts]) arguments. */
   onArgs(
@@ -102,7 +102,7 @@ export type OnExtensions = {
   /** The raw stored string for the key, read through _.get; null if absent (or expired). */
   getLive(area: StorageLike, key: string): string | null;
   /** [key, raw] for every live entry in the area. */
-  liveAll(area: StorageLike): Array<[string, string]>;
+  getLiveAll(area: StorageLike): Array<[string, string]>;
   /** Dispatches a 'store:change' event if the values differ; returns whether it did. */
   dispatch(
     area: StorageLike,
@@ -136,7 +136,7 @@ const _ = store._ as unknown as OnDeveloperTools & InternalSupport;
 const subscriptions = new WeakMap<object, Map<string, () => void>>();
 
 /**
- * How many in-tab listeners are registered (see _.listen). track and trackAll check this, so a
+ * How many in-tab listeners are registered (see _.listen). onWrite and onWriteAll check this, so a
  * page that never asks for in-tab events pays nothing for them: writes just run.
  */
 _.watching = 0;
@@ -173,7 +173,7 @@ _.getLive = function (area: StorageLike, key: string) {
 };
 
 /**
- * Snapshot of every live entry in an area as [key, rawValue] pairs, read with _.live. Entries
+ * Snapshot of every live entry in an area as [key, rawValue] pairs, read with _.getLive. Entries
  * that read as absent (expired) are left out. Used by trackAll to know what a bulk write removed.
  */
 _.getLiveAll = function (area: StorageLike) {
@@ -197,7 +197,7 @@ _.getLiveAll = function (area: StorageLike) {
  * Tells this tab's in-tab listeners about a change by dispatching a 'store:change' CustomEvent on
  * window, with detail { area, key, oldValue, newValue } (raw strings, null for absent). Does
  * nothing and returns false if the values are the same. Call this from extensions that write
- * storage by themselves (not through _.set/_.remove/_.clear), or wrap the write with _.track.
+ * storage by themselves (not through _.set/_.remove/_.clear), or wrap the write with _.onWrite.
  */
 _.dispatch = function (
   area: StorageLike,
@@ -217,9 +217,9 @@ _.dispatch = function (
 /**
  * Runs a write to a single key and announces the change it made, if any, comparing the key's
  * live value before and after. Returns whatever the write returns. If the write throws, nothing
- * is announced. Skips the reads entirely when no one is listening, and stays quiet while _.live
+ * is announced. Skips the reads entirely when no one is listening, and stays quiet while _.getLive
  * is reading so lazy expiry is not announced. This is how _.set and _.remove are announced.
- *   _.track(area, 'foo', () => myStorage.setItem('foo', 'bar'));
+ *   _.onWrite(area, 'foo', () => myStorage.setItem('foo', 'bar'));
  */
 _.onWrite = function <T>(area: StorageLike, key: string, write: () => T) {
   if (!_.watching || reading) {
@@ -395,7 +395,7 @@ _.event = function (this: StoreBase, k: string, e: ChangeLike, inTab?: boolean) 
 /**
  * The wrappers below make this tab's own writes announceable. They wrap whatever _.set,
  * _.remove and _.clear are right now (so extensions imported earlier are included), and use
- * _.track/_.trackAll rather than doing anything themselves.
+ * _.onWrite/_.onWriteAll rather than doing anything themselves.
  */
 const _set = _.set,
   _remove = _.remove,

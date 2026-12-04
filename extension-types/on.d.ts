@@ -46,7 +46,7 @@ declare module "store2" {
 
   interface DeveloperTools {
     event(k: string, e: StorageEvent | Partial<StorageEvent>, inTab?: boolean): StorageEventDetail;
-    /** Number of in-tab listeners. While it is 0, track and trackAll just run the write. */
+    /** Number of in-tab listeners. While it is 0, onWrite and onWriteAll just run the write. */
     watching: number;
     /** Reads (key, fn[, opts]) or (fn[, opts]) arguments. */
     onArgs(
@@ -55,15 +55,15 @@ declare module "store2" {
       opts?: OnOptions,
     ): { key: string; fn: (event: StorageEventDetail) => unknown; opts: OnOptions };
     /** The raw stored string for the key, read through _.get; null if absent (or expired). */
-    live(area: Storage, key: string): string | null;
+    getLive(area: Storage, key: string): string | null;
     /** [key, raw] for every live entry in the area. */
-    liveAll(area: Storage): Array<[string, string]>;
+    getLiveAll(area: Storage): Array<[string, string]>;
     /** Dispatches a 'store:change' event if the values differ; returns whether it did. */
-    announce(area: Storage, key: string, oldValue: string | null, newValue: string | null): boolean;
+    dispatch(area: Storage, key: string, oldValue: string | null, newValue: string | null): boolean;
     /** Runs the write, then announces any change it made to the key. */
-    track<T>(area: Storage, key: string, write: () => T): T;
+    onWrite<T>(area: Storage, key: string, write: () => T): T;
     /** Runs the write, then announces any change it made to the keys that were present. */
-    trackAll<T>(area: Storage, write: () => T): T;
+    onWriteAll<T>(area: Storage, write: () => T): T;
     /** An event listener that calls the handler for matching native (or in-tab) events. */
     listener(
       s: StoreBase,

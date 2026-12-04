@@ -157,7 +157,7 @@ Contributions are welcome!
 
 - `store2/devalue` - Store rich values (`Date`, `Map`, `Set`, `undefined`, `BigInt`, circular references, etc.) using [devalue](https://github.com/sveltejs/devalue) instead of JSON. Existing JSON data is still read correctly. Opt-in; custom `store._.replace`/`store._.revive` functions take precedence.
 - `store2/cache` - To make data expire, pass a number of seconds as the overwrite (third) param on `set()` calls. Call `store.flush()` to remove expired entries now (works per area and namespace, e.g. `store.session.flush()` or `store.cart.flush()`; `store.flushAll()` covers every area) and get the count back. Expired entries are also evicted automatically when a write hits the storage quota; import `store2/cache` before `store2/overflow` so that happens first.
-- `store2/on` - Superior storage event handling (per key, per namespace, etc)
+- `store2/on` - Superior storage event handling (per key, per namespace, etc). Native storage events only fire in _other_ tabs; add `{ inTab: true }` to also hear this tab's own changes, e.g. `store.on('foo', fn, { inTab: true })`. Each change arrives once, with `e.inTab` set to tell them apart. Changes are announced with a `store:change` window event (detail: `{ area, key, oldValue, newValue }`, raw strings), which is only dispatched while an in-tab listener exists.
 - `store2/proxy` - Get/set via properties, not functions (e.g. `store.foo = 1`, `store.foo++`, `delete store.foo`)
 - `store2/dom` - Declarative, persistent DOM element content via store.
 - `store2/onlyreal` - When only fake storage is available, silently fail instead of faking it.

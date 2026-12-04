@@ -47,8 +47,7 @@ _.set = function (area: StorageLike, key: string, str: string, ...rest: unknown[
   try {
     _set(area, key, str, ...rest);
   } catch (e) {
-    const err = e as { name?: string };
-    if (err.name === "QUOTA_EXCEEDED_ERR" || err.name === "NS_ERROR_DOM_QUOTA_REACHED") {
+    if (_.isQuotaError(e)) {
       const fns = quotaStore.quota.fns;
       for (let i = 0, m = fns.length; i < m; i++) {
         if (true === fns[i].call(this, e, area, key, str)) {

@@ -101,8 +101,6 @@ _.flush = function (area: StorageLike, owns?: (key: string) => boolean) {
   return flushed;
 };
 
-const quotaErrors = ["QuotaExceededError", "QUOTA_EXCEEDED_ERR", "NS_ERROR_DOM_QUOTA_REACHED"];
-
 _.set = function (area: StorageLike, key: string, string: string, sec?: unknown) {
   if (sec) {
     string = prefix + ((_.when() as number) + (sec as number)) + suffix + string;
@@ -111,8 +109,7 @@ _.set = function (area: StorageLike, key: string, string: string, sec?: unknown)
     _set(area, key, string);
   } catch (e) {
     // Out of space: free what expired, then try once more. A second failure is the caller's.
-    const name = (e as { name?: string } | null)?.name;
-    if (!quotaErrors.includes(name ?? "") || _.flush(area) === 0) {
+    if (!_.isQuotaError(e) || _.flush(area) === 0) {
       throw e;
     }
     _set(area, key, string);

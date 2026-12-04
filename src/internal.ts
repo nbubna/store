@@ -37,6 +37,7 @@ export interface InternalSupport {
   stringify<T = unknown>(d: unknown, fn?: Replacer<T>): string;
   parse<T = unknown>(s: string, fn?: Reviver<T>): T;
   fn(name: string, fn: (...args: unknown[]) => unknown): void;
+  isQuotaError(e: unknown): boolean;
   get(area: StorageLike, key: string): string | null;
   set(area: StorageLike, key: string, value: string, overwrite?: unknown): unknown;
   remove(area: StorageLike, key: string): void;

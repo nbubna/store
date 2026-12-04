@@ -835,3 +835,55 @@ describe("store2 edge cases", () => {
     expect(fresh.get("ssr")).toBe(1);
   });
 });
+
+describe("store._.isQuotaError", () => {
+  const isQuotaError = (e: unknown) => store._.isQuotaError(e);
+
+  it.each(["QuotaExceededError", "QUOTA_EXCEEDED_ERR", "NS_ERROR_DOM_QUOTA_REACHED"])(
+    "recognizes errors named %s",
+    (name) => {
+      const err = new Error("full");
+      err.name = name;
+      expect(isQuotaError(err)).toBe(true);
+    },
+  );
+
+  it("recognizes the DOMException that modern browsers throw", () => {
+    expect(isQuotaError(new DOMException("full", "QuotaExceededError"))).toBe(true);
+  });
+
+  it.each([22, 1014])("recognizes legacy error code %i, whatever the name", (code) => {
+    expect(isQuotaError({ name: "Error", code })).toBe(true);
+  });
+
+  it("recognizes quota errors that only say so in their string form", () => {
+    expect(isQuotaError({ toString: () => "Error: QuotaExceededError: full" })).toBe(true);
+    expect(isQuotaError({ toString: () => "QUOTA_EXCEEDED_ERR" })).toBe(true);
+  });
+
+  it("copes with objects that have no string form", () => {
+    expect(isQuotaError(Object.create(null))).toBe(false);
+  });
+
+  it("rejects other errors and non-errors", () => {
+    expect(isQuotaError(new Error("disk failure"))).toBe(false);
+    expect(isQuotaError(new TypeError("nope"))).toBe(false);
+    expect(isQuotaError(new DOMException("denied", "SecurityError"))).toBe(false);
+    expect(isQuotaError({ name: "Error", code: 5 })).toBe(false);
+    expect(isQuotaError("QuotaExceededError")).toBe(false);
+    expect(isQuotaError(null)).toBe(false);
+    expect(isQuotaError(undefined)).toBe(false);
+    expect(isQuotaError(22)).toBe(false);
+  });
+
+  it("can be replaced by extensions that know about other storage backends", () => {
+    const original = store._.isQuotaError;
+    store._.isQuotaError = (e: unknown) => e === "custom" || original(e);
+    try {
+      expect(isQuotaError("custom")).toBe(true);
+      expect(isQuotaError(new DOMException("full", "QuotaExceededError"))).toBe(true);
+    } finally {
+      store._.isQuotaError = original;
+    }
+  });
+});

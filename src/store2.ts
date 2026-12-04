@@ -67,6 +67,11 @@ const storageAPI = {
   },
 } satisfies FakeStorage;
 
+/** Names browsers have used for "storage is full": modern (spec), old WebKit, and old Firefox. */
+const quotaNames = ["QuotaExceededError", "QUOTA_EXCEEDED_ERR", "NS_ERROR_DOM_QUOTA_REACHED"];
+/** DOMException codes for the same: the legacy QUOTA_EXCEEDED_ERR (22), and old Firefox's (1014). */
+const quotaCodes = [22, 1014];
+
 const _: InternalSupport = {
   version: __STORE2_VERSION__,
   areas: {},
@@ -103,6 +108,18 @@ const _: InternalSupport = {
     for (const api in _.apis) {
       _.apis[api][name] = fn;
     }
+  },
+
+  isQuotaError(e: unknown) {
+    if (typeof e !== "object" || e === null) {
+      return false;
+    }
+    const err = e as { name?: unknown; code?: unknown; toString?: () => string };
+    if (quotaNames.includes(err.name as string) || quotaCodes.includes(err.code as number)) {
+      return true;
+    }
+    const text = typeof err.toString === "function" ? err.toString() : "";
+    return quotaNames.some((name) => text.includes(name));
   },
 
   get: (area: StorageLike, key: string) => area.getItem(key),

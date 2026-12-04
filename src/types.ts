@@ -58,6 +58,8 @@ export interface DeveloperTools {
   readonly fn: (name: string, fn: ExtensionFn) => void;
   storeAPI: StoreAPI;
   storageAPI: Record<string, unknown>;
+  /** True if the error means storage is full, however this browser words it. */
+  isQuotaError: (e: unknown) => boolean;
   get: (area: Storage, key: string) => string | null;
   set: (area: Storage, key: string, string: string, overwrite?: unknown) => void;
   remove: (area: Storage, key: string) => void;

@@ -33,19 +33,6 @@ const _set = _.set,
   _length = _.length,
   _clear = _.clear;
 
-function isQuotaError(e: unknown): boolean {
-  if (typeof e !== "object" || e === null) {
-    return false;
-  }
-  const err = e as { name?: string; toString?: () => string };
-  return (
-    err.name === "QUOTA_EXCEEDED_ERR" ||
-    err.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
-    err.toString?.().indexOf("QUOTA_EXCEEDED_ERR") !== -1 ||
-    err.toString?.().indexOf("QuotaExceededError") !== -1
-  );
-}
-
 _.overflow = function (area: StorageLike, create?: boolean) {
   const name = area === areas.local ? "+local+" : area === areas.session ? "+session+" : false;
   if (name) {
@@ -66,7 +53,7 @@ _.set = function (area: StorageLike, key: string, string: string, ...rest: unkno
     _set(area, key, string, ...rest);
     return undefined;
   } catch (e) {
-    if (isQuotaError(e)) {
+    if (_.isQuotaError(e)) {
       return _.set(_.overflow(area, true)!, key, string, ...rest);
     }
     throw e;

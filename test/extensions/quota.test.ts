@@ -113,4 +113,50 @@ describe("quota extension", () => {
     expect(() => store.set("ff", "value")).not.toThrow();
     expect(handler).toHaveBeenCalledTimes(1);
   });
+
+  it("handles the QuotaExceededError that modern browsers throw", () => {
+    const handler = vi.fn<QuotaHandler>(() => true);
+    store.quota(handler);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("quota", "QuotaExceededError");
+    });
+    expect(() => store.set("modern", "value")).not.toThrow();
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler.mock.calls[0]?.[2]).toBe("modern");
+  });
+
+  it("handles quota errors that are only identifiable by their legacy code", () => {
+    const handler = vi.fn<QuotaHandler>(() => true);
+    store.quota(handler);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw Object.assign(new Error("quota"), { name: "Error", code: 22 });
+    });
+    expect(() => store.set("legacy", "value")).not.toThrow();
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it("rethrows a modern quota error when no handler suppresses it", () => {
+    store.quota(() => false);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("quota", "QuotaExceededError");
+    });
+    expect(() => store.set("unhandled", "value")).toThrow("quota");
+  });
+
+  it("uses _.isQuotaError, so extensions can teach it new error shapes", () => {
+    const handler = vi.fn<QuotaHandler>(() => true);
+    store.quota(handler);
+    const original = store._.isQuotaError;
+    store._.isQuotaError = (e: unknown) => e === "custom" || original(e);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      throw "custom";
+    });
+    try {
+      expect(() => store.set("taught", "value")).not.toThrow();
+      expect(handler).toHaveBeenCalledTimes(1);
+    } finally {
+      store._.isQuotaError = original;
+    }
+  });
 });

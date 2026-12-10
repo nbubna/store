@@ -2,9 +2,9 @@
 
 All notable changes to store2. Upgrading from 2.x? See [MIGRATION-v3.md](./MIGRATION-v3.md).
 
-## 3.0.0 - Unreleased
+## 3.0.0-rc1 - 2026-12-09
 
-Release candidates are published under the `next` dist-tag.
+First release candidate for 3.0.0, published under the `next` dist-tag (`npm install store2@next`). `npm install store2` still installs 2.14.4.
 
 ### Breaking changes
 

@@ -115,7 +115,8 @@
   },
   "scripts": {
     "build": "vite build && vite build --mode min && vite build --config vite.extensions.config.ts && node scripts/copy-extension-types.mjs",
-    "prepublishOnly": "npm run build && npm test && git commit -m \"$npm_package_version\" README.md *.json && git tag $npm_package_version && git push && git push --tags",
+    "verify": "npm run build && npm run lint && npm run format:check && npm run typecheck && npm run publint && npm run attw && npm test -- --coverage && npm run integration",
+    "prepublishOnly": "npm run verify",
     "test": "vitest run",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit -p tsconfig.typecheck.json",
     "publint": "publint",

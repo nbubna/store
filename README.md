@@ -1,227 +1,342 @@
-A feature-filled and friendly way to take advantage of localStorage and sessionStorage
-(JSON, namespacing, extensions, etc).
+# store2
 
-Download: [store2.min.js on jsDelivr][jsdelivr] · [unpkg][unpkg]  
-[NPM][npm]: `npm install store2`  
-[NuGet][]: `Install-Package store2`
-
-> **ESM only:** `import store from 'store2'`. Node **≥ 22.12.0** (`require('store2')` works via [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require) as `require('store2').default`). Script tags: `store2.js` / `store2.min.js`. See [MIGRATION-v3.md](./MIGRATION-v3.md) if upgrading from older releases.
-
-[NuGet]: http://nuget.org/packages/store2/
-[jsdelivr]: https://cdn.jsdelivr.net/npm/store2/dist/store2.min.js
-[unpkg]: https://unpkg.com/store2/dist/store2.min.js
-[npm]: https://npmjs.org/package/store2
+A feature-filled and friendly way to use `localStorage` and `sessionStorage` — with automatic JSON serialization, namespacing, storage areas, and modular extensions.
 
 [![CI](https://github.com/nbubna/store/actions/workflows/ci.yml/badge.svg)](https://github.com/nbubna/store/actions/workflows/ci.yml)
 [![npm version](https://badge.fury.io/js/store2.svg)](https://badge.fury.io/js/store2)
-[![npm](https://img.shields.io/npm/dm/store2.svg?maxAge=2592000)](https://www.npmjs.com/package/store2)
+[![npm downloads](https://img.shields.io/npm/dm/store2.svg?maxAge=2592000)](https://www.npmjs.com/package/store2)
 
-## Documentation
+## Highlights
 
-The main store function can handle `set`, `get`, `transact`, `setAll`, `getAll`, `each`, and `clear`
-actions directly. Respectively, these are called like so:
+- **Simple, expressive API** — shorthand `store(key, value)` or explicit `store.set()`, `store.get()`, `store.transact()`, `store.each()`, and more.
+- **Automatic JSON** — objects, arrays, numbers, and booleans go in and come back typed (or use `store2/devalue` for `Date`, `Map`, `Set`, `BigInt`, etc.).
+- **Multiple storage areas** — `store.local` (`localStorage`), `store.session` (`sessionStorage`), `store.page` (in-memory until reload), plus custom areas.
+- **Namespaces** — isolate keys by feature or page (`store.namespace("cart")`).
+- **Safe fallback** — automatically falls back to in-memory storage when `localStorage`/`sessionStorage` are unavailable.
+- **TypeScript-first & modular** — ships bundled `.d.ts` types and opt-in ESM extensions (`store2/cache`, `store2/on`, `store2/proxy`, etc.).
 
-```javascript
-store(key, data);                 // sets stringified data under key
-store(key);                       // gets and parses data stored under key
-store(key, fn[, alt]);            // run transaction function on/with data stored under key
-store({key: data, key2: data2});  // sets all key/data pairs in the object
-store();                          // gets all stored key/data pairs as an object
-store((key, data)=>{ });          // calls function for each key/data in storage, return false to exit
-store(false);                     // clears all items from storage
+## Install
+
+```sh
+npm install store2
 ```
 
-Parameters in [brackets] are optional. There are also more explicit and versatile functions available:
+> **ESM only · Node ≥ 22.12.0** — `import store from "store2"`. Upgrading from 2.x? See [MIGRATION-v3.md](./MIGRATION-v3.md).
 
-```javascript
-store.set(key, data[, overwrite]); // === store(key, data);
-store.setAll(data[, overwrite]);   // === store({key: data, key2: data});
-store.get(key[, alt]);             // === store(key);
-store.getAll([fillObj]);           // === store();
-store.transact(key, fn[, alt]);    // === store(key, fn[, alt]);
-store.clear();                     // === store(false);
-store.has(key);                    // returns true or false
-store.remove(key[, alt]);          // removes key and its data, then returns the data or alt, if none
-store.each(fn[, fill]);            // === store(fn); optional call arg will be 3rd fn arg (e.g. for gathering values)
-store.add(key, data[, replacer]);  // concats, merges, or adds new value into existing one
-store.keys([fillList]);            // returns array of keys
-store.size();                      // number of keys, not length of data
-store.clearAll();                  // clears *ALL* areas (but still namespace sensitive)
+<details>
+<summary>Other delivery options (CDN / script tag, CommonJS, NuGet)</summary>
+
+- **CDN / `<script>` tag** (core only; attaches `window.store` — extensions are ESM-only and require a bundler or import map):
+  ```html
+  <!-- jsDelivr -->
+  <script src="https://cdn.jsdelivr.net/npm/store2/dist/store2.min.js"></script>
+  <!-- or unpkg -->
+  <script src="https://unpkg.com/store2/dist/store2.min.js"></script>
+  ```
+  Unminified build is also available at `dist/store2.js`.
+- **Node CommonJS** (Node ≥ 22.12.0 via [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require)):
+  ```js
+  const store = require("store2").default;
+  ```
+- **NuGet**:
+  ```powershell
+  Install-Package store2
+  ```
+  Package page: [nuget.org/packages/store2](https://www.nuget.org/packages/store2/)
+
+</details>
+
+## Quick Start
+
+```js
+import store from "store2";
+
+// Shorthand API
+store("count", 1); // set
+store("count"); // get -> 1
+store({ a: 1, b: 2 }); // setAll
+store(); // getAll -> { count: 1, a: 1, b: 2 }
+
+// Explicit API (with optional params)
+store.set("user", { name: "Ada", role: "admin" });
+store.set("theme", "dark", false); // skip if "theme" already exists
+store.get("user"); // { name: "Ada", role: "admin" }
+store.get("missing", "fallback"); // returns "fallback" when key isn't set
+
+// sessionStorage
+store.session("token", "abc123");
+store.session.get("token"); // "abc123"
+
+// Namespaces
+const cart = store.namespace("cart");
+cart("total", 23.25); // shorthand set -> stored as "cart.total"
+cart.set("items", ["book"], false); // longhand set with overwrite = false
+cart("total"); // shorthand get -> 23.25
+store.cart.getAll(); // { total: 23.25, items: ["book"] }
 ```
 
-Passing in `false` for the optional overwrite parameters will cause `set` actions to be skipped
-if the storage already has a value for that key. All `set` action methods return the previous value
-for that key, by default. If overwrite is `false` and there is a previous value, the unused new
-value will be returned.
+## API Reference
 
-Functions passed to `transact` will receive the current value for that key as an argument or
-a passed alternate if there is none. When the passed function is completed, transact will save the returned value
-under the specified key. If the function returns `undefined`, the original value will be saved.
-This makes it easy for transact functions to change internal properties in a persistent way:
+### Shorthand
 
-```javascript
-store.transact(key, function (obj) {
-  obj.changed = "newValue"; // this change will be persisted
+Calling `store(...)` directly dispatches to the most common operations:
+
+| Call                        | Equivalent                      | Description                                      |
+| --------------------------- | ------------------------------- | ------------------------------------------------ |
+| `store(key, data)`          | `store.set(key, data)`          | Store value under `key`                          |
+| `store(key)`                | `store.get(key)`                | Retrieve parsed value for `key`                  |
+| `store(key, fn, alt?)`      | `store.transact(key, fn, alt?)` | Run transaction on value at `key`                |
+| `store({ a: 1, b: 2 })`     | `store.setAll({ a: 1, b: 2 })`  | Store all key/value pairs                        |
+| `store()`                   | `store.getAll()`                | Get all stored key/value pairs as an object      |
+| `store((key, data) => ...)` | `store.each(fn)`                | Iterate over all entries; return `false` to stop |
+| `store(false)`              | `store.clear()`                 | Clear all items in this area/namespace           |
+
+### Core Methods
+
+| Method                             | Description                                                                                                               | Returns                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `store.set(key, data, overwrite?)` | Store `data` under `key`. Pass `false` for `overwrite` to skip if `key` already exists, or pass a JSON replacer function. | Previous value (or unused new value if `overwrite === false` and key existed) |
+| `store.setAll(data, overwrite?)`   | Store all key/value pairs in `data`. Supports `overwrite` (`false` or replacer).                                          | `undefined` / `boolean`                                                       |
+| `store.get(key, alt?)`             | Get parsed value for `key`. Pass `alt` as a fallback value or a JSON reviver function.                                    | Stored value, `alt`, or `null`                                                |
+| `store.getAll(fillObj?)`           | Get all stored key/value pairs as an object.                                                                              | Object of key/value pairs                                                     |
+| `store.transact(key, fn, alt?)`    | Read `key` (or `alt`), pass it to `fn`, and save the return value (or the mutated original if `fn` returns `undefined`).  | `store`                                                                       |
+| `store.has(key)`                   | Check whether `key` exists.                                                                                               | `boolean`                                                                     |
+| `store.remove(key, alt?)`          | Remove `key` and return its previous value (or `alt` if absent).                                                          | Removed value, `alt`, or `null`                                               |
+| `store.add(key, data, replacer?)`  | Concatenate, merge, or add `data` into the existing value at `key`.                                                       | Previous value                                                                |
+| `store.each(fn, fill?)`            | Call `fn(key, value, fill?)` for each entry. Return `false` to exit early.                                                | `store`                                                                       |
+| `store.keys(fillList?)`            | List all keys in this area/namespace.                                                                                     | `string[]`                                                                    |
+| `store.size()`                     | Count of stored keys (not byte length).                                                                                   | `number`                                                                      |
+| `store.clear()`                    | Clear all keys in this area/namespace.                                                                                    | `store`                                                                       |
+| `store.clearAll()`                 | Clear all areas (still namespace-sensitive).                                                                              | `store`                                                                       |
+
+> **Note on `fillObj`, `fillList`, and `fill`:** `getAll(fillObj)` and `keys(fillList)` optionally accept an existing object/array to populate instead of creating a new one (via `each`'s optional third `fill` argument). Most users will never need these parameters.
+
+#### `transact` example
+
+If the callback returns `undefined`, `transact` persists the mutated object automatically:
+
+```js
+store.transact("profile", (obj) => {
+  obj.changed = "newValue"; // persisted automatically
 });
 ```
 
-Functions passed to `each` will receive the key as first argument and current value as the second; if a `fill` parameter is specified, it's value will be the third argument for every call (few should ever
-need a `fill` parameter). If the function returns `false` at any point during the iteration, the
-loop will exit early and not continue on to the next key/value pair.
+#### `each` example
 
-```javascript
-store.each(function (key, value) {
+Return `false` from the callback to stop iterating early:
+
+```js
+store.each((key, value) => {
   console.log(key, "->", value);
   if (key === "stopLoop") {
-    return false; // this will cause each to stop calling this function
+    return false;
   }
 });
 ```
 
-All retrieval functions which take an optional `alt` parameter can also use that parameter to specify a "reviver" function. These receive each key and value (yes, nested ones too) as arguments and allow you to provide an alternate means of parsing that string. This is particularly useful for rich objects like `Date` types. See [MDN's JSON.parse docs](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) for more information and examples. Alternately, you can set a global reviver to the `store._.revive` property to handle all `get`, `getAll`, `remove`, and `transact` calls.
+### Storage Areas
 
-Likewise, setter functions which take an optional `overwrite` parameter can also use that parameter to accept a "replacer" function that receives each key and value (yes, nested ones too) as arguments and allow you to provide an alternate means of stringifying the values. This is particularly useful for rich objects like `Map` or `Set`. See [MDN's JSON.stringify docs](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) for more information and examples. Alternately, you can set a global replacer to the `store._.replace` property to handle all `set`, `setAll`, `add`, and `transact` calls.
+By default, `store` uses `localStorage` (`store.local === store`). The same full API is available on:
 
-For `getAll` and `keys`, there is the option to pass in the object or list, respectively,
-that you want the results to be added to. This is instead of an empty list.
-There are only a few special cases where you are likely to need or want this,
-in general, most users should ignore these optional parameters.
-These both use the second, optional argument `each` function,
-which is also a niche feature. The `value` argument is passed as
-the second arg to the callback function (in place of the data associated with the current key)
-and is returned at the end. Again, most users should not need this feature.
-All of these use the browser's localStorage (aka "local"). Using sessionStorage merely requires
-calling the same functions on `store.session`:
+- `store.local` — `localStorage`
+- `store.session` — `sessionStorage`
+- `store.page` — in-memory storage that lasts until page reload
 
-```javascript
+```js
 store.session("addMeTo", "sessionStorage");
-store.local({ lots: "of", data: "altogether" }); // store.local === store :)
-```
-
-There is also a store API automatically available for keeping non-persistent information,
-meant only to last until page reload.
-
-```javascript
 store.page("until", "reload");
 ```
 
-All the specific `get`, `set`, etc. functions are available on `store.session`, `store.local`, and `store.page`, as well as any other storage facility registered via `store.area(name, customStorageObject)` by an extension, where customStorageObject must implement the [Storage interface][storage].
+You can also register a custom storage area with `store.area(name, customStorageObject)`, where `customStorageObject` implements the Web [Storage interface](https://developer.mozilla.org/en-US/docs/Web/API/Storage).
 
-[storage]: http://dev.w3.org/html5/webstorage/#the-storage-interface
+### Namespaces
 
-If you want to put stored data from different pages or areas of your site into separate namespaces,
-the `store.namespace(ns)` function is your friend:
+Use `store.namespace(prefix)` to create an isolated store that automatically prefixes and strips keys:
 
-```javascript
-var cart = store.namespace("cart");
-cart("total", 23.25); // stores in localStorage as 'cart.total'
-console.log(store("cart.total") == cart("total")); // logs true
-console.log(store.cart.getAll()); // logs {total: 23.25}
-cart.session("group", "toys"); // stores in sessionStorage as 'cart.group'
+```js
+const cart = store.namespace("cart");
+cart("total", 23.25); // stores in localStorage as "cart.total"
+store("cart.total") === cart("total"); // true
+store.cart.getAll(); // { total: 23.25 }
+cart.session("group", "toys"); // stores in sessionStorage as "cart.group"
 ```
 
-The namespace provides the same exact API as `store` but silently adds/removes the namespace prefix as needed.
-It also makes the namespaced API accessible directly via `store[namespace]` (e.g. `store.cart`) as long as it
-does not conflict with an existing part of the store API.
+The namespaced store is also attached as `store[namespace]` (e.g. `store.cart`) when it doesn't conflict with an existing API method.
 
-The 'namespace' function is one of three "extra" functions that are also part of the "store API":
+For advanced use cases, `store.namespace(prefix, singleArea?, delim?)` can scope the namespace to only the current area and use a custom delimiter:
 
-```javascript
-store.namespace(prefix); // returns a new store API that prefixes all key-based functions
-store.isFake([force]); // test or set whether localStorage/sessionStorage or an in-memory, 'fake' storage is used
+```js
+const sub = store.page.namespace("subpage", true, ":");
 ```
 
-`store.namespace` can also take extra params to only create the namespace in the called-on storage area, and
-to pass in an alternate namespace delimiter for advanced use-cases (e.g. `store.page.namespace("subpage", true, ":")`).
+### Revivers & Replacers
 
-If localStorage or sessionStorage are unavailable, they will be faked to prevent errors,
-but data stored will NOT persist beyond the life of the current document/page.
-The `store2/old` extension (deprecated) once added persistent backing for ancient IE/Firefox browsers and is no longer supported in 3.x.
+- **Revivers (parsing):** Any retrieval method accepting `alt` (`get`, `remove`, `transact`) also accepts a [`JSON.parse` reviver](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) function. Set `store._.revive` to apply a reviver globally to `get`, `getAll`, `remove`, and `transact`.
+- **Replacers (stringifying):** Any setter accepting `overwrite` (`set`, `setAll`, `add`) also accepts a [`JSON.stringify` replacer](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) function. Set `store._.replace` to apply a replacer globally to `set`, `setAll`, `add`, and `transact`.
 
-`isFake(true|false)` is particularly useful to force use of a temporary, fake storage in testing situations,
-to prevent cluttering actual storage.
+```js
+// Replacer: serialize Set instances as arrays (or omit private keys)
+const replacer = (key, value) => (value instanceof Set ? [...value] : value);
+store.set("tags", new Set(["js", "storage"]), replacer);
+
+// Reviver: restore ISO date strings as Date objects
+const isoDate = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
+const reviver = (key, value) =>
+  typeof value === "string" && isoDate.test(value) ? new Date(value) : value;
+store.get("event", reviver);
+
+// Or configure globally for all calls:
+store._.replace = replacer;
+store._.revive = reviver;
+```
+
+## TypeScript
+
+`store2` ships with bundled TypeScript declarations for core and every extension subpath. Side-effect extension imports automatically augment the `Store` interface:
+
+```ts
+import store from "store2";
+import "store2/cache";
+
+store.set("key", { count: 1 }, 60);
+store.flush(); // typed via module augmentation
+```
+
+For `store2/proxy`, the default export is typed as `ProxyStore` (`Store & Record<string, unknown>`):
+
+```ts
+import store from "store2/proxy";
+store.greeting = "hello";
+```
 
 ## Extensions
 
-Extensions are optional and loaded via ESM subpath imports after the core module:
+Extensions are optional and loaded via ESM subpath imports (most are side-effect imports loaded after `"store2"`):
 
-```javascript
+```js
 import store from "store2";
 import "store2/cache";
 import "store2/on";
 ```
 
-Contributions are welcome!
+> **Note:** `store2/proxy` is an exception — import its default export directly (`import store from "store2/proxy"`) to get the proxied store.
 
-### Useful
+### Recommended
 
-- `store2/devalue` - Store rich values (`Date`, `Map`, `Set`, `undefined`, `BigInt`, circular references, etc.) using [devalue](https://github.com/sveltejs/devalue) instead of JSON. Existing JSON data is still read correctly. Opt-in; custom `store._.replace`/`store._.revive` functions take precedence.
-- `store2/cache` - To make data expire, pass a number of seconds as the overwrite (third) param on `set()` calls. Call `store.flush()` to remove expired entries now (works per area and namespace, e.g. `store.session.flush()` or `store.cart.flush()`; `store.flushAll()` covers every area) and get the count back. Expired entries are also evicted automatically when a write hits the storage quota; import `store2/cache` before `store2/overflow` so that happens first.
-- `store2/on` - Superior storage event handling (per key, per namespace, etc). Native storage events only fire in _other_ tabs; add `{ inTab: true }` to also hear this tab's own changes, e.g. `store.on('foo', fn, { inTab: true })`. Each change arrives once, with `e.inTab` set to tell them apart. Changes are announced with a `store:change` window event (detail: `{ area, key, oldValue, newValue }`, raw strings), which is only dispatched while an in-tab listener exists.
-- `store2/proxy` - Get/set via properties, not functions (e.g. `store.foo = 1`, `store.foo++`, `delete store.foo`)
-- `store2/dom` - Declarative, persistent DOM element content via store.
-- `store2/onlyreal` - When only fake storage is available, silently fail instead of faking it.
-- `store2/array` - Easy, powerful array functions for any and all data (e.g. `store.push(key, v1, v2)`).
-- `store2/cookie` - Support for a single cookie as a storage area: `store.cookie('num',1)` to make sharing with backend easier.
+- **`store2/devalue`** — Store rich values (`Date`, `Map`, `Set`, `undefined`, `BigInt`, circular references, etc.) using [devalue](https://github.com/sveltejs/devalue) instead of JSON. Existing JSON data still reads cleanly. Custom `store._.replace`/`store._.revive` functions take precedence.
+- **`store2/cache`** — Pass a TTL in seconds as the third parameter on `set()`:
+  ```js
+  import "store2/cache";
+  store.set("session", data, 300); // expires in 5 minutes
+  store.flush(); // removes expired entries in this area/namespace and returns count
+  store.flushAll(); // flushes all areas
+  ```
+  Expired entries are also evicted automatically when a write hits the storage quota (import `store2/cache` before `store2/overflow` so eviction runs first).
+- **`store2/on`** — Enhanced storage event handling (per key, per namespace, etc.). Native `storage` events only fire in _other_ tabs; pass `{ inTab: true }` to also receive changes from the current tab:
+  ```js
+  import "store2/on";
+  store.on("theme", (e) => console.log(e.inTab, e.newValue), { inTab: true });
+  ```
+  In-tab changes dispatch a `store:change` window event (`detail: { area, key, oldValue, newValue }`, raw strings) only while an in-tab listener is active.
+- **`store2/proxy`** — Read, write, and delete stored keys as properties, with recursive persistence for nested objects and arrays:
+  ```js
+  import store from "store2/proxy";
+  store.count = 1;
+  store.count++;
+  delete store.count;
+  ```
+- **`store2/cookie`** — Single cookie as a storage area (`store.cookie("num", 1)`) for easy backend sharing.
+- **`store2/array`** — Array helpers for stored data (e.g. `store.push(key, v1, v2)`).
 
-### Experiments
+### Niche
 
-- `store2/cookies` - Support managing all cookies separately as a storage area with the store API (e.g. `store.cookies.get('user')`)
-- `store2/overflow` - Fall back to fake storage on quota errors
-- `store2/quota` - Register callbacks to handle (and even cancel) quota errors
-- `store2/measure` - Experimental extension for measuring space used and available (needs work)
-- `store2/deep` - Allow retrieval of properties from within stored objects (e.g. `store.get('key.property')`)
-- `store2/async` - Adds `store.async` duplicate to each store and namespace that performs functions asynchronously and returns a Promise that resolves when complete.
+- **`store2/overflow`** — Fall back to in-memory fake storage on quota errors (overflow values do not persist across page reloads).
+- **`store2/dom`** — Declarative, persistent DOM element content via `store`.
+- **`store2/quota`** — Register callbacks to handle (or cancel) quota errors; `store.quota(fn)` returns an unbind function. Import `store2/quota` **before** `store2/overflow` if using both so handlers run before overflow catches the error.
+- **`store2/cookies`** — Use the store API to read and write every cookie the page can access, one cookie per key (`store.cookies.get("user")`). Unlike `store2/cookie`, keys are not bundled into a single cookie, so it sees and manages cookies set by the server or other scripts too.
+- **`store2/onlyreal`** — When only fake storage is available, silently fail instead of falling back to in-memory storage.
 
-### Deprecated
+### Experimental
 
-- `store2/dot` - Creates accessors for keys (e.g. `store.foo == store.get('foo')`)
-- `store2/bind` - Older event support
-- `store2/old` - **Deprecated.** Legacy localStorage/sessionStorage polyfills for ancient IE/Firefox; will be removed in a future major release
+- **`store2/deep`** — Retrieve nested properties from stored objects (e.g. `store.get("key.property")`).
+- **`store2/async`** — Adds `store.async` to each store and namespace, returning Promises for all operations.
+- **`store2/measure`** — Measure storage space used and available (work in progress).
 
-#### Write Your Own Extension
+<details>
+<summary>Deprecated extensions</summary>
 
-To write your own extension, you can use or carefully override internal functions exposed as `store._`.
-In particular, the `store._.fn(fnName, fn)` method is available to automatically add your new function
-to every instance of the `store` interface (e.g. `store`, `store.session`
-and all existing and future namespaces). Take care using this, as it will override existing methods.
-Here is a simple example:
+- **`store2/dot`** — Deprecated; use `store2/proxy` instead. Creates property accessors for keys.
+- **`store2/bind`** — Deprecated; use `store2/on` instead. Older event support.
+- **`store2/old`** — Deprecated and unsupported in 3.x; will be removed in a future major release. Legacy `localStorage`/`sessionStorage` polyfills for ancient IE/Firefox.
 
-```javascript
-(function (_) {
-  _.fn("falsy", function (key) {
-    return !this.get(key);
-  });
-  _.fn("truthy", function (key) {
-    return !this.falsy(key);
-  });
-})(store._);
+</details>
+
+### Writing Your Own Extension
+
+Use `store._` to access internal helpers, and `store._.fn(name, fn)` to add a method to every `store` instance (`store`, `store.session`, and all existing and future namespaces):
+
+```js
+import store from "store2";
+
+const _ = store._;
+
+_.fn("falsy", function (key) {
+  return !this.get(key);
+});
+
+_.fn("truthy", function (key) {
+  return !this.falsy(key);
+});
 ```
 
-This extension would be used like so:
+Usage:
 
-```javascript
+```js
 store("foo", 1);
-store.falsy("foo"); // returns false
+store.falsy("foo"); // false
 
 store.session("bar", "one");
-store.session.truthy("bar"); // return true;
+store.session.truthy("bar"); // true
 
-const widgetStore = store.namespace("widget");
-widgetStore.falsy("state"); // returns true
+const widget = store.namespace("widget");
+widget.falsy("state"); // true
 ```
 
-Extensions are meant to build on each other, so the helpers they add to `store._` are fair game for yours too, as long as you import the extension first. For example, `store2/cache` adds `_.flush(area[, owns])`, which removes the expired entries from a storage area and returns how many it removed. `owns` is an optional filter on the raw key, which is how `store.flush()` limits itself to one namespace:
+Extensions compose through `store._`. Import any extension you depend on first to use its helpers — for example, `store2/cache` exposes `_.flush(area, owns?)`:
 
-```javascript
+```js
+import store from "store2";
 import "store2/cache";
 
-store._.flush(localStorage); // removes every expired entry in localStorage, returns the count
-store._.flush(localStorage, (key) => key.startsWith("cart.")); // only the "cart." namespace
+store._.flush(localStorage); // removes all expired entries, returns count
+store._.flush(localStorage, (key) => key.startsWith("cart.")); // only "cart." namespace
 ```
 
-Other helpers worth knowing about: `_.isQuotaError(e)` (core) recognizes "storage is full" errors in any browser; `store2/on` adds `_.dispatch(area, key, oldValue, newValue)` and `_.onWrite(area, key, write)` so that writes your extension makes can be announced to `{ inTab: true }` listeners. To change how storage is read or written, wrap `_.get`, `_.set`, `_.remove`, `_.key`, `_.length` or `_.clear` (the cache, overflow and on extensions all do) rather than touching `localStorage` directly, and your extension will compose with the others.
+Other useful helpers on `store._`:
 
-## Release History
+- `_.isQuotaError(e)` (core) — detects "storage is full" errors across browsers.
+- `_.dispatch(area, key, oldValue, newValue)` and `_.onWrite(area, key, write)` (`store2/on`) — announce extension writes to `{ inTab: true }` listeners.
+- Wrap `_.get`, `_.set`, `_.remove`, `_.key`, `_.length`, or `_.clear` rather than touching `localStorage` directly so your extension composes cleanly with `cache`, `overflow`, and `on`.
 
-See [CHANGELOG.md](https://github.com/nbubna/store/blob/develop/CHANGELOG.md) for what changed in each release, and [MIGRATION-v3.md](./MIGRATION-v3.md) if you are upgrading from 2.x.
+Contributions are welcome!
+
+## Fallback & Testing (`isFake`)
+
+If `localStorage` or `sessionStorage` is unavailable, `store2` automatically falls back to an in-memory fake storage so calls never throw (data will not persist across reloads).
+
+Use `store.isFake([force])` to check whether fake storage is active, or force temporary fake storage during tests:
+
+```js
+store.isFake(); // true if using in-memory fallback
+store.isFake(true); // force fake storage (great for tests)
+store.isFake(false); // restore real storage
+```
+
+## Release History & Migration
+
+- See [CHANGELOG.md](https://github.com/nbubna/store/blob/develop/CHANGELOG.md) for release notes.
+- See [MIGRATION-v3.md](./MIGRATION-v3.md) if upgrading from 2.x.
+
+## License
+
+MIT

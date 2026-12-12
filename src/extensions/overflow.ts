@@ -73,17 +73,23 @@ _.remove = function (area: StorageLike, key: string) {
   _remove(area, key);
 };
 
+function overflowOnlyKeys(area: StorageLike, overflow: StorageLike): string[] {
+  const keys: string[] = [];
+  for (let j = 0, m = _length(overflow); j < m; j++) {
+    const k = _key(overflow, j);
+    if (k !== null && k !== undefined && _get(area, k) === null) {
+      keys.push(k);
+    }
+  }
+  return keys;
+}
+
 _.key = function (area: StorageLike, i: number) {
   const overflow = _.overflow(area);
   if (overflow) {
     const l = _length.call(this, area);
     if (i >= l) {
-      i = i - l;
-      for (let j = 0, m = _length.call(this, overflow); j < m; j++) {
-        if (j === i) {
-          return _key.call(this, overflow, j);
-        }
-      }
+      return overflowOnlyKeys(area, overflow)[i - l] ?? null;
     }
   }
   return _key(area, i);
@@ -92,7 +98,7 @@ _.key = function (area: StorageLike, i: number) {
 _.length = function (area: StorageLike) {
   const length = _length(area),
     overflow = _.overflow(area);
-  return overflow ? length + _length(overflow) : length;
+  return overflow ? length + overflowOnlyKeys(area, overflow).length : length;
 };
 
 _.clear = function (area: StorageLike) {

@@ -78,4 +78,27 @@ describe("cookies extension edge cases", () => {
       expect((fresh as unknown as Record<string, unknown>).cookies).toBeUndefined();
     });
   });
+
+  it("escapes regex characters in cookie keys", () => {
+    store.cookies.set("axb", "2");
+    store.cookies.set("a.b", "1");
+    expect(store.cookies.get("a.b")).toBe("1");
+    expect(store.cookies.get("axb")).toBe("2");
+  });
+
+  it("handles cookies with malformed percent-encoding without throwing", () => {
+    document.cookie = "bad=100%; path=/";
+    expect(() => store.cookies.keys()).not.toThrow();
+    expect(store.cookies.keys()).toContain("bad");
+    expect(store._.cookies.read("bad")).toBe("100%");
+    expect(store._.cookies.all().bad).toBe("100%");
+  });
+
+  it("does not wipe unrelated cookies on un-namespaced store.clearAll()", () => {
+    document.cookie = "csrf=abc; path=/";
+    store.set("localKey", "1");
+    store.clearAll();
+    expect(store.get("localKey")).toBeNull();
+    expect(document.cookie).toContain("csrf=abc");
+  });
 });

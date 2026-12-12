@@ -21,9 +21,16 @@ import type {
 
 export type * from "./types";
 
-const safeStorage = (getStorage: () => Storage): Storage | undefined => {
+const safeStorage = (name: "localStorage" | "sessionStorage"): Storage | undefined => {
   try {
-    return getStorage();
+    if (typeof window === "undefined") {
+      const desc = Object.getOwnPropertyDescriptor(globalThis, name);
+      if (!desc || typeof desc.get === "function") {
+        return undefined;
+      }
+      return desc.value as Storage | undefined;
+    }
+    return window[name];
   } catch {
     return undefined;
   }
@@ -410,17 +417,11 @@ const _: InternalSupport = {
   storageAPI,
 };
 
-const store = _.Store(
-  "local",
-  safeStorage(() => localStorage),
-) as unknown as Store;
+const store = _.Store("local", safeStorage("localStorage")) as unknown as Store;
 store.local = store;
 // @ts-expect-error - _ is a read-only property, but here is where we assign it to the store
 store._ = _;
-store.area(
-  "session",
-  safeStorage(() => sessionStorage),
-);
+store.area("session", safeStorage("sessionStorage"));
 store.area("page", _.storage("page"));
 
 if (typeof window !== "undefined") {

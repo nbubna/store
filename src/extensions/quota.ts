@@ -29,7 +29,7 @@ export type QuotaHandler = (
   str: string,
 ) => boolean | void;
 
-export type QuotaFn = ((fn: QuotaHandler) => void) & { fns: QuotaHandler[] };
+export type QuotaFn = ((fn: QuotaHandler) => () => void) & { fns: QuotaHandler[] };
 
 export type QuotaStore = Store & { quota: QuotaFn };
 
@@ -38,6 +38,12 @@ const _ = store._ as unknown as InternalSupport;
 
 function quotaFn(fn: QuotaHandler) {
   quotaStore.quota.fns.push(fn);
+  return function unbind() {
+    const i = quotaStore.quota.fns.indexOf(fn);
+    if (i !== -1) {
+      quotaStore.quota.fns.splice(i, 1);
+    }
+  };
 }
 quotaFn.fns = [] as QuotaHandler[];
 quotaStore.quota = quotaFn;

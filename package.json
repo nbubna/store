@@ -84,6 +84,10 @@
       "types": "./dist/extensions/dot.d.ts",
       "default": "./dist/extensions/dot.mjs"
     },
+    "./indexeddb": {
+      "types": "./dist/extensions/indexeddb.d.ts",
+      "default": "./dist/extensions/indexeddb.mjs"
+    },
     "./proxy": {
       "types": "./dist/extensions/proxy.d.ts",
       "default": "./dist/extensions/proxy.mjs"
@@ -115,7 +119,8 @@
   },
   "scripts": {
     "build": "vite build && vite build --mode min && vite build --config vite.extensions.config.ts && node scripts/copy-extension-types.mjs",
-    "prepublishOnly": "npm run build && npm test && git commit -m \"$npm_package_version\" README.md *.json && git tag $npm_package_version && git push && git push --tags",
+    "verify": "npm run build && npm run lint && npm run format:check && npm run typecheck && npm run publint && npm run attw && npm test -- --coverage && npm run integration",
+    "prepublishOnly": "npm run verify",
     "test": "vitest run",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit -p tsconfig.typecheck.json",
     "publint": "publint",
@@ -123,7 +128,8 @@
     "integration": "node scripts/integration-test.mjs",
     "lint": "oxlint --type-aware -c oxlint.json",
     "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "docs": "node scripts/build-docs.mjs"
   },
   "dependencies": {
     "devalue": "^6.0.4"
@@ -133,7 +139,9 @@
     "@microsoft/api-extractor": "^7.60.2",
     "@typescript/typescript6": "^6.0.2",
     "@vitest/coverage-v8": "^5.1.2",
+    "fake-indexeddb": "^6.2.9",
     "jsdom": "^29.1.1",
+    "marked": "^18.4.1",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",

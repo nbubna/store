@@ -12,7 +12,7 @@
  * Status: EXPERIMENTAL - unsupported, useful, needs testing
  */
 import store from "store2";
-import type { DeveloperTools, StorageAPI, StorageLike } from "../types";
+import type { DeveloperTools, StorageAPI, StorageLike, StoreBase, StoreMetadata } from "../types";
 
 export type CookieMap = Record<string, string>;
 
@@ -30,6 +30,18 @@ export type CookiesDeveloperTools = DeveloperTools & { cookies: CookiesHelper };
 
 const _ = store._ as CookiesDeveloperTools;
 
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 const C: CookiesHelper = (_.cookies = {
   maxAge: 60 * 60 * 24 * 365 * 10,
   suffix: ";path=/;sameSite=strict",
@@ -42,13 +54,13 @@ const C: CookiesHelper = (_.cookies = {
     for (let i = 0, cookie, eq; i < cookies.length; i++) {
       cookie = cookies[i];
       eq = cookie.indexOf("=");
-      all[cookie.substring(0, eq)] = decodeURIComponent(cookie.substring(eq + 1));
+      all[cookie.substring(0, eq)] = safeDecode(cookie.substring(eq + 1));
     }
     return all;
   },
   read: function (key: string) {
-    const match = document.cookie.match(new RegExp("(^| )" + key + "=([^;]+)"));
-    return match ? decodeURIComponent(match[2]) : null;
+    const match = document.cookie.match(new RegExp("(^| )" + escapeRegex(key) + "=([^;]+)"));
+    return match ? safeDecode(match[2]) : null;
   },
   write: function (key: string, value: string) {
     document.cookie = key + "=" + encodeURIComponent(value) + ";max-age=" + C.maxAge + C.suffix;
@@ -104,4 +116,19 @@ if (typeof document !== "undefined") {
     "cookies",
     C.area as StorageLike,
   );
+  _.fn("clearAll", function () {
+    const self = this as unknown as StoreBase & StoreMetadata;
+    const area = self._area;
+    for (const id in _.areas) {
+      if (
+        Object.hasOwn(_.areas, id) &&
+        (self._ns || _.areas[id] !== (C.area as unknown as Storage))
+      ) {
+        self._area = _.areas[id];
+        self.clear();
+      }
+    }
+    self._area = area;
+    return self;
+  });
 }

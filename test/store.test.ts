@@ -887,3 +887,49 @@ describe("store._.isQuotaError", () => {
     }
   });
 });
+
+describe("headless Node storage probe (#131)", () => {
+  it("does not invoke a lazy localStorage/sessionStorage getter when window is undefined", async () => {
+    let reads = 0;
+    const origWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+    const origLocal = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    const origSession = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+    try {
+      Object.defineProperty(globalThis, "window", {
+        value: undefined,
+        configurable: true,
+        writable: true,
+      });
+      Object.defineProperty(globalThis, "localStorage", {
+        configurable: true,
+        get() {
+          reads += 1;
+          return undefined;
+        },
+      });
+      Object.defineProperty(globalThis, "sessionStorage", {
+        configurable: true,
+        get() {
+          reads += 1;
+          return undefined;
+        },
+      });
+      vi.resetModules();
+      const fresh = (await import("../src/store2")).default;
+      expect(reads).toBe(0);
+      expect(fresh.isFake()).toBe(true);
+      fresh.set("k", "v");
+      expect(fresh.get("k")).toBe("v");
+    } finally {
+      if (origWindow) {
+        Object.defineProperty(globalThis, "window", origWindow);
+      }
+      if (origLocal) {
+        Object.defineProperty(globalThis, "localStorage", origLocal);
+      }
+      if (origSession) {
+        Object.defineProperty(globalThis, "sessionStorage", origSession);
+      }
+    }
+  });
+});

@@ -1,4 +1,16 @@
 /node_modules/
+/dist/
+/coverage/
+integration/*/node_modules/
 components
 build
 .DS_Store
+
+
+#Ignore cursor AI rules
+.cursor/rules/codacy.mdc
+.codacy/
+
+
+#Ignore vscode AI rules
+.github/instructions/codacy.instructions.md

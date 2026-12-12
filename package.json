@@ -1,52 +1,154 @@
 {
   "name": "store2",
-  "version": "2.14.4",
+  "version": "3.0.0-rc1",
   "description": "Better localStorage",
   "keywords": [
-    "localStorage",
-    "sessionStorage",
     "json",
+    "localStorage",
     "namespace",
+    "sessionStorage",
     "store"
   ],
+  "homepage": "https://github.com/nbubna/store#readme",
+  "bugs": {
+    "url": "http://github.com/nbubna/store/issues",
+    "email": "nathan@esha.com"
+  },
+  "license": "MIT",
   "author": {
     "name": "Nathan Bubna",
     "email": "nathan@esha.com",
     "url": "http://www.esha.com/"
   },
-  "files": [
-    "src",
-    "dist",
-    "index.d.ts"
-  ],
-  "main": "dist/store2.js",
-  "types": "index.d.ts",
-  "bugs": {
-    "url": "http://github.com/nbubna/store/issues",
-    "email": "nathan@esha.com"
-  },
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com/nbubna/store.git"
   },
-  "license": "MIT",
+  "files": [
+    "dist",
+    "MIGRATION-v3.md"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/extensions/**",
+    "./dist/store2.js",
+    "./dist/store2.min.js"
+  ],
+  "main": "./dist/store2.mjs",
+  "module": "./dist/store2.mjs",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/store2.min.js",
+  "jsdelivr": "./dist/store2.min.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/store2.mjs"
+    },
+    "./array": {
+      "types": "./dist/extensions/array.d.ts",
+      "default": "./dist/extensions/array.mjs"
+    },
+    "./async": {
+      "types": "./dist/extensions/async.d.ts",
+      "default": "./dist/extensions/async.mjs"
+    },
+    "./bind": {
+      "types": "./dist/extensions/bind.d.ts",
+      "default": "./dist/extensions/bind.mjs"
+    },
+    "./cache": {
+      "types": "./dist/extensions/cache.d.ts",
+      "default": "./dist/extensions/cache.mjs"
+    },
+    "./cookie": {
+      "types": "./dist/extensions/cookie.d.ts",
+      "default": "./dist/extensions/cookie.mjs"
+    },
+    "./cookies": {
+      "types": "./dist/extensions/cookies.d.ts",
+      "default": "./dist/extensions/cookies.mjs"
+    },
+    "./deep": {
+      "types": "./dist/extensions/deep.d.ts",
+      "default": "./dist/extensions/deep.mjs"
+    },
+    "./devalue": {
+      "types": "./dist/extensions/devalue.d.ts",
+      "default": "./dist/extensions/devalue.mjs"
+    },
+    "./dom": {
+      "types": "./dist/extensions/dom.d.ts",
+      "default": "./dist/extensions/dom.mjs"
+    },
+    "./dot": {
+      "types": "./dist/extensions/dot.d.ts",
+      "default": "./dist/extensions/dot.mjs"
+    },
+    "./proxy": {
+      "types": "./dist/extensions/proxy.d.ts",
+      "default": "./dist/extensions/proxy.mjs"
+    },
+    "./measure": {
+      "types": "./dist/extensions/measure.d.ts",
+      "default": "./dist/extensions/measure.mjs"
+    },
+    "./old": {
+      "types": "./dist/extensions/old.d.ts",
+      "default": "./dist/extensions/old.mjs"
+    },
+    "./on": {
+      "types": "./dist/extensions/on.d.ts",
+      "default": "./dist/extensions/on.mjs"
+    },
+    "./onlyreal": {
+      "types": "./dist/extensions/onlyreal.d.ts",
+      "default": "./dist/extensions/onlyreal.mjs"
+    },
+    "./overflow": {
+      "types": "./dist/extensions/overflow.d.ts",
+      "default": "./dist/extensions/overflow.mjs"
+    },
+    "./quota": {
+      "types": "./dist/extensions/quota.d.ts",
+      "default": "./dist/extensions/quota.mjs"
+    }
+  },
   "scripts": {
-    "prepublishOnly": "grunt && git commit -m \"$npm_package_version\" README.md *.json dist && git tag $npm_package_version && git push && git push --tags",
-    "test": "grunt qunit"
+    "build": "vite build && vite build --mode min && vite build --config vite.extensions.config.ts && node scripts/copy-extension-types.mjs",
+    "prepublishOnly": "npm run build && npm test && git commit -m \"$npm_package_version\" README.md *.json && git tag $npm_package_version && git push && git push --tags",
+    "test": "vitest run",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit -p tsconfig.typecheck.json",
+    "publint": "publint",
+    "attw": "attw --pack .",
+    "integration": "node scripts/integration-test.mjs",
+    "lint": "oxlint --type-aware -c oxlint.json",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
+  },
+  "dependencies": {
+    "devalue": "^6.0.4"
   },
   "devDependencies": {
-    "grunt": "^1.6.1",
-    "grunt-cli": "^1.5.0",
-    "grunt-contrib-clean": "^1.1.0",
-    "grunt-contrib-concat": "^1.0.1",
-    "grunt-contrib-jshint": "^3.2.0",
-    "grunt-contrib-qunit": "^1.3.0",
-    "grunt-contrib-uglify": "^2.3.0",
-    "grunt-contrib-watch": "^1.1.0",
-    "grunt-lib-phantomjs": "^1.1.0",
-    "grunt-nuget": "^0.3.1",
-    "load-grunt-tasks": "^3.5.2",
-    "phantomjs": "^2.1.7",
-    "time-grunt": "^1.4.0"
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@microsoft/api-extractor": "^7.60.2",
+    "@typescript/typescript6": "^6.0.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^29.1.1",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "publint": "^0.3.25",
+    "typescript": "^7.0.2",
+    "unplugin-dts": "^1.1.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@microsoft/api-extractor": {
+      "minimatch": "^11.0.10"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

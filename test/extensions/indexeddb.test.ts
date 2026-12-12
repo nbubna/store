@@ -153,19 +153,42 @@ describe("indexeddb extension (with fake-indexeddb)", () => {
     });
   });
 
-  it("propagates IndexedDB open errors", async () => {
+  it("removes the key when set with undefined", async () => {
+    await idb.set("temp", "value");
+    expect(await idb.set("temp", undefined)).toBe("value");
+    expect(await idb.has("temp")).toBe(false);
+  });
+
+  it("propagates IndexedDB open and request errors and handles close on failed open", async () => {
     const fakeReq = {
       error: new DOMException("open failed", "InvalidStateError"),
       onsuccess: null as (() => void) | null,
       onerror: null as (() => void) | null,
       onupgradeneeded: null as (() => void) | null,
     };
-    vi.spyOn(indexedDB, "open").mockImplementation(() => {
+    const openSpy = vi.spyOn(indexedDB, "open").mockImplementation(() => {
       queueMicrotask(() => fakeReq.onerror?.());
       return fakeReq as unknown as IDBOpenDBRequest;
     });
     (store._.idb as IndexedDBHelper).close();
-    await expect(idb.get("x")).rejects.toThrow("open failed");
+    const pendingOpen = (store._.idb as IndexedDBHelper).open();
+    // close() while the open promise is rejecting exercises the .catch() guard
+    (store._.idb as IndexedDBHelper).close();
+    await expect(pendingOpen).rejects.toThrow("open failed");
+
+    openSpy.mockRestore();
+
+    // Exercise requestToPromise's onerror handler
+    const fakeGetReq = {
+      error: new DOMException("read failed", "UnknownError"),
+      onsuccess: null as (() => void) | null,
+      onerror: null as (() => void) | null,
+    };
+    vi.spyOn(IDBObjectStore.prototype, "get").mockImplementation(() => {
+      queueMicrotask(() => fakeGetReq.onerror?.());
+      return fakeGetReq as unknown as IDBRequest<unknown>;
+    });
+    await expect(idb.get("x")).rejects.toThrow("read failed");
   });
 });
 
@@ -189,6 +212,15 @@ describe("indexeddb extension (in-memory fallback)", () => {
     expect(errSpy).not.toHaveBeenCalled();
 
     idb.isFake(false);
+  });
+
+  it("uses real indexedDB by default without calling isFake(false)", async () => {
+    vi.resetModules();
+    const freshIdb = (await import("../../src/extensions/indexeddb")).default;
+    expect(freshIdb.isFake()).toBe(false);
+    await freshIdb.set("default-idb", 123);
+    expect(await freshIdb.get("default-idb")).toBe(123);
+    await freshIdb.clear();
   });
 
   it("logs a console.error once when indexedDB is unavailable and fallback kicks in", async () => {

@@ -14,3 +14,4 @@ build
 
 #Ignore vscode AI rules
 .github/instructions/codacy.instructions.md
+site/

@@ -128,7 +128,8 @@
     "integration": "node scripts/integration-test.mjs",
     "lint": "oxlint --type-aware -c oxlint.json",
     "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "docs": "node scripts/build-docs.mjs"
   },
   "dependencies": {
     "devalue": "^6.0.4"
@@ -140,6 +141,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^29.1.1",
+    "marked": "^18.4.1",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",

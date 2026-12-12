@@ -1,0 +1,46 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["unicorn", "typescript", "vitest"],
+  "options": {
+    "typeAware": true
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "pedantic": "off"
+  },
+  "rules": {
+    "eqeqeq": "error",
+    "no-unused-vars": "error",
+    "curly": "error",
+    "no-var": "off",
+    "no-underscore-dangle": "off",
+    "unicorn/require-module-specifiers": "off",
+    "typescript/no-unsafe-type-assertion": "off",
+    "typescript/no-unnecessary-type-parameters": "off",
+    "unicorn/consistent-function-scoping": "off"
+  },
+  "overrides": [
+    {
+      "files": ["src/extensions/on.ts", "src/extensions/onlyreal.ts", "src/extensions/quota.ts"],
+      "rules": {
+        "typescript/unbound-method": "off"
+      }
+    },
+    {
+      "files": ["src/extensions/measure.ts"],
+      "rules": {
+        "typescript/consistent-return": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "dist/**",
+    "libs/**",
+    "node_modules/**",
+    "integration/**",
+    "scripts/**",
+    "*.config.ts",
+    "vite.extensions.config.ts"
+  ]
+}

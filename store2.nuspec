@@ -7,7 +7,7 @@
     <authors>Nathan Bubna</authors>
     <owners>nbubna</owners>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
-    <copyright>2022</copyright>
+    <copyright>2026</copyright>
     <projectUrl>https://github.com/nbubna/store</projectUrl>
     <licenseUrl>https://mit-license.org/</licenseUrl>
     <description>A feature-filled and friendly way to use localStorage and sessionStorage
@@ -15,6 +15,7 @@
     <tags>localStorage sessionStorage json javascript namespace html5 store browser client persistence</tags>
   </metadata>
   <files>
-    <file src="dist/*.js" target="dist" />
+    <file src="dist/**" target="dist" />
+    <file src="MIGRATION-v3.md" target="" />
   </files>
 </package>

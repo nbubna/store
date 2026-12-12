@@ -1,0 +1,17 @@
+{
+  "name": "store2-integration-npm-esm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "start": "node --import tsx smoke.ts"
+  },
+  "dependencies": {
+    "store2": "file:../.."
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

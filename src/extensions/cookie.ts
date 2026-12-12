@@ -8,7 +8,7 @@
  * This gives you the store API for a specific 'store' cookie that your backend
  * can access too. It could definitely use more testing.
  *
- * Status: USEFUL - unsupported, useful, needs testing
+ * Status: USEFUL
  */
 import store from "store2";
 import type { DeveloperTools, StorageAPI, StorageLike } from "../types";

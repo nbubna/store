@@ -44,6 +44,19 @@ describe("quota extension", () => {
     expect(store.quota.fns).toContain(handler);
   });
 
+  it("returns an unbind function that removes the handler", () => {
+    const handler = vi.fn<QuotaHandler>(() => true);
+    const unbind = store.quota(handler);
+    expect(typeof unbind).toBe("function");
+    expect(store.quota.fns).toContain(handler);
+
+    unbind();
+    expect(store.quota.fns).not.toContain(handler);
+    // calling unbind again is a safe no-op
+    unbind();
+    expect(store.quota.fns).toHaveLength(0);
+  });
+
   it("invokes handlers when storage throws quota errors", () => {
     const handler = vi.fn<QuotaHandler>(() => true);
     store.quota(handler);

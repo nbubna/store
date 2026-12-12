@@ -9,7 +9,7 @@ export type QuotaHandler = (
 
 declare module "store2" {
   interface Store {
-    quota: ((fn: QuotaHandler) => void) & { fns: QuotaHandler[] };
+    quota: ((fn: QuotaHandler) => () => void) & { fns: QuotaHandler[] };
   }
 }
 

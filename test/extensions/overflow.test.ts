@@ -111,4 +111,15 @@ describe("overflow extension", () => {
     store.set("solo", 1);
     expect(store._.length(store._area)).toBe(store._area.length);
   });
+
+  it("does not duplicate keys when an existing key overflows", () => {
+    store.set("dup", "old");
+    mockPrimaryQuota();
+    store.set("dup", "new");
+
+    expect(store.get("dup")).toBe("new");
+    expect(store.keys()).toEqual(["dup"]);
+    expect(store.size()).toBe(1);
+    expect(store.getAll()).toEqual({ dup: "new" });
+  });
 });

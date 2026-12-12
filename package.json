@@ -84,6 +84,10 @@
       "types": "./dist/extensions/dot.d.ts",
       "default": "./dist/extensions/dot.mjs"
     },
+    "./indexeddb": {
+      "types": "./dist/extensions/indexeddb.d.ts",
+      "default": "./dist/extensions/indexeddb.mjs"
+    },
     "./proxy": {
       "types": "./dist/extensions/proxy.d.ts",
       "default": "./dist/extensions/proxy.mjs"
@@ -134,6 +138,7 @@
     "@microsoft/api-extractor": "^7.60.2",
     "@typescript/typescript6": "^6.0.2",
     "@vitest/coverage-v8": "^5.1.2",
+    "fake-indexeddb": "^6.2.9",
     "jsdom": "^29.1.1",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",

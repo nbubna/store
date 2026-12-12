@@ -254,6 +254,7 @@ import "store2/on";
 - **`store2/dom`** — Declarative, persistent DOM element content via `store`.
 - **`store2/quota`** — Register callbacks to handle (or cancel) quota errors; `store.quota(fn)` returns an unbind function. Import `store2/quota` **before** `store2/overflow` if using both so handlers run before overflow catches the error.
 - **`store2/cookies`** — Use the store API to read and write every cookie the page can access, one cookie per key (`store.cookies.get("user")`). Unlike `store2/cookie`, keys are not bundled into a single cookie, so it sees and manages cookies set by the server or other scripts too.
+- **`store2/indexeddb`** — Async IndexedDB-backed storage area (`store.idb`) where all operations return Promises, with `config(dbName, storeName?)`, opt-in `persist()`, and automatic in-memory fallback when `indexedDB` is unavailable.
 - **`store2/onlyreal`** — When only fake storage is available, silently fail instead of falling back to in-memory storage.
 
 ### Experimental

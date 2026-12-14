@@ -212,15 +212,7 @@ const style = `
     overflow-y: auto;
     padding: 0.25rem 0;
   }
-  .toc-title {
-    margin: 0 0 0.6rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .toc ul {
+  .toc > ul {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -282,11 +274,11 @@ const style = `
     transform: rotate(90deg);
     color: var(--accent-text);
   }
-  .toc-sub {
+  .toc .toc-sub {
     display: none;
     list-style: none;
-    margin: 0.25rem 0 0.5rem 1.05rem;
-    padding: 0.2rem 0 0.2rem 0.5rem;
+    margin: 0.25rem 0 0.5rem 1.25rem;
+    padding: 0.25rem 0 0.25rem 0.6rem;
     border-left: 2px dashed var(--border-strong);
     background: color-mix(in srgb, var(--table-head-bg) 55%, transparent);
     border-radius: 0 6px 6px 0;
@@ -328,7 +320,7 @@ const style = `
       border: 1px solid var(--border);
       border-radius: 10px;
     }
-    .toc ul {
+    .toc > ul {
       display: flex;
       flex-wrap: wrap;
       gap: 0.25rem 0.5rem;
@@ -477,10 +469,10 @@ function rewriteLinks(html) {
 
 const apiSubLabels = {
   Shorthand: "Shorthand",
-  "Core Methods": "Core",
+  "Core Methods": "Core Methods",
   "Storage Areas": "Areas",
   Namespaces: "Namespaces",
-  "Revivers & Replacers": "R&R",
+  "Revivers & Replacers": "Revivers & Replacers",
 };
 
 function slugify(text, seen) {
@@ -661,7 +653,6 @@ ${sub}
     .join("\n");
   const tocHtml = headings.length
     ? `    <aside class="toc" aria-label="On this page">
-      <p class="toc-title">On this page</p>
       <ul>
 ${tocItems}
       </ul>

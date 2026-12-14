@@ -249,17 +249,63 @@ const style = `
     border-left-color: var(--accent);
     font-weight: 600;
   }
-  .toc-sub {
-    list-style: none;
-    margin: 0.15rem 0 0.35rem 0.65rem;
-    padding: 0;
-    border-left: 1px solid var(--border);
+  .toc-row {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
   }
+  .toc-row > a { flex: 1; }
+  .toc-toggle {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    font-size: 0.72rem;
+    transition: transform 140ms ease, background-color 120ms ease, color 120ms ease;
+  }
+  .toc-toggle:hover {
+    color: var(--text);
+    background: var(--table-head-bg);
+  }
+  .toc-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .toc-group.open > .toc-row > .toc-toggle {
+    transform: rotate(90deg);
+    color: var(--accent-text);
+  }
+  .toc-sub {
+    display: none;
+    list-style: none;
+    margin: 0.25rem 0 0.5rem 1.05rem;
+    padding: 0.2rem 0 0.2rem 0.5rem;
+    border-left: 2px dashed var(--border-strong);
+    background: color-mix(in srgb, var(--table-head-bg) 55%, transparent);
+    border-radius: 0 6px 6px 0;
+  }
+  .toc-group.open > .toc-sub { display: block; }
   .toc-sub a {
-    font-size: 0.82rem;
-    padding: 0.2rem 0.65rem;
-    margin-left: -1px;
-    border-left-width: 2px;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--muted);
+    padding: 0.22rem 0.55rem;
+    margin-left: 0;
+    border-left: 2px solid transparent;
+    border-radius: 5px;
+  }
+  .toc-sub a[aria-current="location"] {
+    color: var(--accent-text);
+    background: var(--accent-bg);
+    border-left-color: var(--accent);
+    font-weight: 600;
   }
   main {
     min-width: 0;
@@ -502,6 +548,31 @@ const scrollSpyScript = `
       .filter((s) => s.el);
     if (!sections.length) return;
 
+    const groups = Array.from(document.querySelectorAll(".toc-group"));
+    const setGroupOpen = (group, open) => {
+      group.classList.toggle("open", open);
+      const btn = group.querySelector(".toc-toggle");
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    const syncGroupsFor = (id) => {
+      const activeSection = sections.find((s) => s.id === id);
+      const activeGroup = activeSection ? activeSection.link.closest(".toc-group") : null;
+      for (const g of groups) {
+        setGroupOpen(g, g === activeGroup);
+      }
+    };
+
+    for (const g of groups) {
+      const btn = g.querySelector(".toc-toggle");
+      if (btn) {
+        btn.addEventListener("click", () => setGroupOpen(g, !g.classList.contains("open")));
+      }
+      const parentLink = g.querySelector(".toc-row > a");
+      if (parentLink) {
+        parentLink.addEventListener("click", () => setGroupOpen(g, true));
+      }
+    }
+
     let activeId = "";
     const setActive = (id, updateHash) => {
       if (id === activeId) return;
@@ -513,6 +584,7 @@ const scrollSpyScript = `
           s.link.removeAttribute("aria-current");
         }
       }
+      syncGroupsFor(id);
       if (updateHash) {
         const target = id ? "#" + id : location.pathname + location.search;
         if ((id ? "#" + id : "") !== location.hash) {
@@ -570,12 +642,21 @@ function page({ title, nav, body, headings }) {
     .join("\n      ");
   const tocItems = headings
     .map((h) => {
-      const sub = h.children?.length
-        ? `\n          <ul class="toc-sub">\n${h.children
-            .map((c) => `            <li><a href="#${c.id}">${c.text}</a></li>`)
-            .join("\n")}\n          </ul>`
-        : "";
-      return `        <li><a href="#${h.id}">${h.text}</a>${sub}</li>`;
+      if (!h.children?.length) {
+        return `        <li><a href="#${h.id}">${h.text}</a></li>`;
+      }
+      const sub = h.children
+        .map((c) => `            <li><a href="#${c.id}">${c.text}</a></li>`)
+        .join("\n");
+      return `        <li class="toc-group">
+          <div class="toc-row">
+            <a href="#${h.id}">${h.text}</a>
+            <button class="toc-toggle" type="button" aria-expanded="false" aria-label="Toggle ${h.text} subsections">&#9656;</button>
+          </div>
+          <ul class="toc-sub">
+${sub}
+          </ul>
+        </li>`;
     })
     .join("\n");
   const tocHtml = headings.length

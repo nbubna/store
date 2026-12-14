@@ -13,7 +13,8 @@ A feature-filled and friendly way to use `localStorage` and `sessionStorage` —
 - **Multiple storage areas** — `store.local` (`localStorage`), `store.session` (`sessionStorage`), `store.page` (in-memory until reload), plus custom areas.
 - **Namespaces** — isolate keys by feature or page (`store.namespace("cart")`).
 - **Safe fallback** — automatically falls back to in-memory storage when `localStorage`/`sessionStorage` are unavailable.
-- **TypeScript-first & modular** — ships bundled `.d.ts` types and opt-in ESM extensions (`store2/cache`, `store2/on`, `store2/proxy`, etc.).
+- **TypeScript-first** — ships bundled `.d.ts` types for core and every extension subpath.
+- **Modular extensions** — opt-in ESM extensions such as `store2/cache`, `store2/on`, and `store2/proxy`, each imported only when you need it.
 
 ## Install
 
@@ -21,12 +22,15 @@ A feature-filled and friendly way to use `localStorage` and `sessionStorage` —
 npm install store2
 ```
 
-> **ESM only · Node ≥ 22.12.0** — `import store from "store2"`. Upgrading from 2.x? See [MIGRATION-v3.md](./MIGRATION-v3.md).
+Then import it:
 
-<details>
-<summary>Other delivery options (CDN / script tag, CommonJS, NuGet)</summary>
+```js
+import store from "store2";
+```
 
-- **CDN / `<script>` tag** (core only; attaches `window.store` — extensions are ESM-only and require a bundler or import map):
+### Other ways to install
+
+- **CDN (script tag)** — loads the core API and sets `window.store`. Extensions need a bundler or an import map.
   ```html
   <!-- jsDelivr -->
   <script src="https://cdn.jsdelivr.net/npm/store2/dist/store2.min.js"></script>
@@ -34,7 +38,7 @@ npm install store2
   <script src="https://unpkg.com/store2/dist/store2.min.js"></script>
   ```
   Unminified build is also available at `dist/store2.js`.
-- **Node CommonJS** (Node ≥ 22.12.0 via [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require)):
+- **CommonJS (`require`)**:
   ```js
   const store = require("store2").default;
   ```
@@ -43,8 +47,6 @@ npm install store2
   Install-Package store2
   ```
   Package page: [nuget.org/packages/store2](https://www.nuget.org/packages/store2/)
-
-</details>
 
 ## Quick Start
 

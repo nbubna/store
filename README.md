@@ -225,30 +225,115 @@ import "store2/on";
 
 ### Recommended
 
-- **`store2/devalue`** — Store rich values (`Date`, `Map`, `Set`, `undefined`, `BigInt`, circular references, etc.) using [devalue](https://github.com/sveltejs/devalue) instead of JSON. Existing JSON data still reads cleanly. Custom `store._.replace`/`store._.revive` functions take precedence.
-- **`store2/cache`** — Pass a TTL in seconds as the third parameter on `set()`:
-  ```js
-  import "store2/cache";
-  store.set("session", data, 300); // expires in 5 minutes
-  store.flush(); // removes expired entries in this area/namespace and returns count
-  store.flushAll(); // flushes all areas
-  ```
-  Expired entries are also evicted automatically when a write hits the storage quota (import `store2/cache` before `store2/overflow` so eviction runs first).
-- **`store2/on`** — Enhanced storage event handling (per key, per namespace, etc.). Native `storage` events only fire in _other_ tabs; pass `{ inTab: true }` to also receive changes from the current tab:
-  ```js
-  import "store2/on";
-  store.on("theme", (e) => console.log(e.inTab, e.newValue), { inTab: true });
-  ```
-  In-tab changes dispatch a `store:change` window event (`detail: { area, key, oldValue, newValue }`, raw strings) only while an in-tab listener is active.
-- **`store2/proxy`** — Read, write, and delete stored keys as properties, with recursive persistence for nested objects and arrays:
-  ```js
-  import store from "store2/proxy";
-  store.count = 1;
-  store.count++;
-  delete store.count;
-  ```
-- **`store2/cookie`** — Single cookie as a storage area (`store.cookie("num", 1)`) for easy backend sharing.
-- **`store2/array`** — Array helpers for stored data (e.g. `store.push(key, v1, v2)`).
+#### `store2/devalue`
+
+Store rich JavaScript values (`Date`, `Map`, `Set`, `RegExp`, `BigInt`, `undefined`, `NaN`, `Infinity`, circular references, and more) using [devalue](https://github.com/sveltejs/devalue) instead of JSON. Existing JSON data still reads cleanly, and custom `store._.replace` / `store._.revive` functions still take precedence.
+
+```js
+import store from "store2";
+import "store2/devalue";
+
+store.set("session", {
+  startedAt: new Date(),
+  roles: new Set(["admin", "editor"]),
+  meta: new Map([["theme", "dark"]]),
+  count: 42n,
+});
+
+const session = store.get("session");
+session.startedAt instanceof Date; // true
+session.roles.has("admin"); // true
+session.meta.get("theme"); // "dark"
+```
+
+#### `store2/cache`
+
+Add TTL expiration by passing a lifetime in seconds as the third parameter to `set()`. Expired entries are treated as absent on read, and you can proactively purge them with `flush()` or `flushAll()`.
+
+```js
+import store from "store2";
+import "store2/cache";
+
+store.set("token", "abc123", 300); // expires in 5 minutes
+store.get("token"); // "abc123" (until 5 minutes elapse, then null)
+
+store.flush(); // removes expired entries in this area/namespace; returns count
+store.flushAll(); // removes expired entries across all areas
+```
+
+Expired entries are also evicted automatically when a write hits the storage quota — import `store2/cache` **before** `store2/overflow` so expired entries are cleared before overflowing.
+
+#### `store2/on`
+
+Enhanced storage event handling (`on`, `once`, `off`) scoped by key, area, or namespace. Native `storage` events only fire in _other_ tabs; pass `{ inTab: true }` to also receive changes made in the current tab.
+
+```js
+import store from "store2";
+import "store2/on";
+
+const onTheme = (e) => {
+  console.log(e.key, e.oldValue, "->", e.newValue, { inTab: e.inTab });
+};
+
+store.on("theme", onTheme, { inTab: true });
+store.set("theme", "dark"); // triggers onTheme in this tab and other tabs
+store.off("theme", onTheme);
+
+// Listen once to any key in a namespace
+const cart = store.namespace("cart");
+cart.once((e) => console.log("cart changed:", e.key, e.newValue), { inTab: true });
+```
+
+In-tab changes dispatch a `store:change` window event (`detail: { area, key, oldValue, newValue }`, raw strings) only while at least one in-tab listener is active.
+
+#### `store2/proxy`
+
+Read, write, and delete stored keys as plain properties, with recursive persistence for nested objects and arrays. Unlike other extensions, import its default export directly:
+
+```js
+import store from "store2/proxy";
+
+store.count = 1;
+store.count++; // persists 2
+
+store.user = { name: "Ada", prefs: { theme: "dark" } };
+store.user.prefs.theme = "light"; // nested mutation persists automatically
+
+delete store.count; // removes "count" from storage
+```
+
+#### `store2/cookie`
+
+Uses a single cookie as a full `store2` storage area (`store.cookie`), making it easy to share small state between the browser and a backend server. Supports the entire store API including namespaces.
+
+```js
+import store from "store2";
+import "store2/cookie";
+
+store.cookie("theme", "dark");
+store.cookie.get("theme"); // "dark"
+store.cookie.remove("theme");
+
+const prefs = store.cookie.namespace("prefs");
+prefs.set("lang", "en");
+```
+
+#### `store2/array`
+
+Convenience methods for working with stored arrays without manually reading and writing them back. Includes `push`, `pop`, `indexOf`, and a generic `array(method, key, args?)` helper that delegates to any `Array.prototype` method and persists mutations.
+
+```js
+import store from "store2";
+import "store2/array";
+
+store.push("recent", "home", "docs"); // 2
+store.indexOf("recent", "docs"); // 1
+store.pop("recent"); // "docs"
+
+// Call any Array.prototype method by name:
+store.array("unshift", "recent", ["intro"]); // ["intro", "home"]
+store.array("slice", "recent", [0, 1]); // ["intro"]
+```
 
 ### Niche
 

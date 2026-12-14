@@ -249,6 +249,18 @@ const style = `
     border-left-color: var(--accent);
     font-weight: 600;
   }
+  .toc-sub {
+    list-style: none;
+    margin: 0.15rem 0 0.35rem 0.65rem;
+    padding: 0;
+    border-left: 1px solid var(--border);
+  }
+  .toc-sub a {
+    font-size: 0.82rem;
+    padding: 0.2rem 0.65rem;
+    margin-left: -1px;
+    border-left-width: 2px;
+  }
   main {
     min-width: 0;
     padding: 2rem 2.25rem 2.75rem;
@@ -293,11 +305,13 @@ const style = `
       padding: 1.25rem 1rem 2rem;
     }
   }
+  h1, h2, h3, h4, li[id] {
+    scroll-margin-top: 4.75rem;
+  }
   h1, h2, h3, h4 {
     color: var(--text);
     letter-spacing: -0.015em;
     line-height: 1.25;
-    scroll-margin-top: 4.75rem;
   }
   h1 {
     font-size: 2.1rem;
@@ -415,25 +429,64 @@ function rewriteLinks(html) {
   });
 }
 
+const apiSubLabels = {
+  Shorthand: "Shorthand",
+  "Core Methods": "Core",
+  "Storage Areas": "Areas",
+  Namespaces: "Namespaces",
+  "Revivers & Replacers": "R&R",
+};
+
+function slugify(text, seen) {
+  const base =
+    text
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-") || "section";
+  const count = (seen.get(base) ?? 0) + 1;
+  seen.set(base, count);
+  return count === 1 ? base : `${base}-${count}`;
+}
+
 function addHeadingIds(html) {
   const seen = new Map();
   const headings = [];
-  const updated = html.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_m, level, inner) => {
+  let currentH2 = null;
+  let inDetails = false;
+
+  // Walk headings, extension list items, and <details> boundaries in document order.
+  const tokenRe =
+    /<(\/?)details\b[^>]*>|<h([234])>([\s\S]*?)<\/h\2>|<li>(<strong><code>store2\/([a-z0-9-]+)<\/code><\/strong>)/gi;
+  const updated = html.replace(tokenRe, (match, closeDetails, level, inner, extPrefix, extName) => {
+    if (match.toLowerCase().startsWith("<details")) {
+      inDetails = true;
+      return match;
+    }
+    if (closeDetails === "/") {
+      inDetails = false;
+      return match;
+    }
+    if (extName) {
+      if (inDetails || currentH2?.id !== "extensions") return match;
+      const id = slugify(extName, seen);
+      currentH2.children.push({ id, text: extName });
+      return `<li id="${id}">${extPrefix}`;
+    }
     const text = inner
       .replace(/<[^>]+>/g, "")
       .replace(/&amp;/g, "&")
       .trim();
-    const base =
-      text
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, "")
-        .trim()
-        .replace(/\s+/g, "-") || "section";
-    const count = (seen.get(base) ?? 0) + 1;
-    seen.set(base, count);
-    const id = count === 1 ? base : `${base}-${count}`;
+    const extMatch =
+      level === "4" && currentH2?.id === "extensions" ? /^store2\/([a-z0-9-]+)$/i.exec(text) : null;
+    const id = slugify(extMatch ? extMatch[1] : text, seen);
     if (level === "2") {
-      headings.push({ id, text });
+      currentH2 = { id, text, children: [] };
+      headings.push(currentH2);
+    } else if (level === "3" && currentH2?.id === "api-reference" && apiSubLabels[text]) {
+      currentH2.children.push({ id, text: apiSubLabels[text] });
+    } else if (extMatch) {
+      currentH2.children.push({ id, text: extMatch[1] });
     }
     return `<h${level} id="${id}">${inner}</h${level}>`;
   });
@@ -516,7 +569,14 @@ function page({ title, nav, body, headings }) {
     .map((p) => `<a href="${p.output}"${p.nav === nav ? ' aria-current="page"' : ""}>${p.nav}</a>`)
     .join("\n      ");
   const tocItems = headings
-    .map((h) => `        <li><a href="#${h.id}">${h.text}</a></li>`)
+    .map((h) => {
+      const sub = h.children?.length
+        ? `\n          <ul class="toc-sub">\n${h.children
+            .map((c) => `            <li><a href="#${c.id}">${c.text}</a></li>`)
+            .join("\n")}\n          </ul>`
+        : "";
+      return `        <li><a href="#${h.id}">${h.text}</a>${sub}</li>`;
+    })
     .join("\n");
   const tocHtml = headings.length
     ? `    <aside class="toc" aria-label="On this page">

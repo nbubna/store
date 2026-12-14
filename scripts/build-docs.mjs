@@ -41,7 +41,7 @@ const pages = [
 const style = `
   :root {
     color-scheme: light dark;
-    --max: 54rem;
+    --max: 70rem;
     --bg: #f8fafc;
     --surface: #ffffff;
     --text: #0f172a;
@@ -196,18 +196,97 @@ const style = `
     border-color: var(--accent-border);
     background: var(--accent-bg);
   }
-  main {
+  .layout {
     max-width: var(--max);
     margin: 1.5rem auto 2.5rem;
+    padding: 0 1.25rem;
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+  .toc {
+    position: sticky;
+    top: 4.75rem;
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+    padding: 0.25rem 0;
+  }
+  .toc-title {
+    margin: 0 0 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 2px solid var(--border);
+  }
+  .toc li { margin: 0; }
+  .toc a {
+    display: block;
+    padding: 0.32rem 0.75rem;
+    margin-left: -2px;
+    border-left: 2px solid transparent;
+    border-radius: 0 6px 6px 0;
+    text-decoration: none;
+    font-size: 0.88rem;
+    line-height: 1.35;
+    color: var(--muted);
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+  .toc a:hover {
+    color: var(--text);
+    background: var(--table-head-bg);
+  }
+  .toc a[aria-current="location"] {
+    color: var(--accent-text);
+    background: var(--accent-bg);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+  main {
+    min-width: 0;
     padding: 2rem 2.25rem 2.75rem;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
     box-shadow: var(--shadow);
   }
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .toc {
+      position: static;
+      max-height: none;
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .toc ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.5rem;
+      border-left: 0;
+    }
+    .toc a {
+      margin-left: 0;
+      border-left: 0;
+      border-radius: 6px;
+      padding: 0.25rem 0.55rem;
+    }
+  }
   @media (max-width: 640px) {
+    .layout { padding: 0; margin: 0 0 1.5rem; }
+    .toc { border-radius: 0; border-left: 0; border-right: 0; }
     main {
-      margin: 0;
       border-radius: 0;
       border-left: 0;
       border-right: 0;
@@ -218,6 +297,7 @@ const style = `
     color: var(--text);
     letter-spacing: -0.015em;
     line-height: 1.25;
+    scroll-margin-top: 4.75rem;
   }
   h1 {
     font-size: 2.1rem;
@@ -335,16 +415,124 @@ function rewriteLinks(html) {
   });
 }
 
-function page({ title, nav, body }) {
+function addHeadingIds(html) {
+  const seen = new Map();
+  const headings = [];
+  const updated = html.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_m, level, inner) => {
+    const text = inner
+      .replace(/<[^>]+>/g, "")
+      .replace(/&amp;/g, "&")
+      .trim();
+    const base =
+      text
+        .toLowerCase()
+        .replace(/[^\w\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "-") || "section";
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    const id = count === 1 ? base : `${base}-${count}`;
+    if (level === "2") {
+      headings.push({ id, text });
+    }
+    return `<h${level} id="${id}">${inner}</h${level}>`;
+  });
+  return { html: updated, headings };
+}
+
+const scrollSpyScript = `
+  (() => {
+    const links = Array.from(document.querySelectorAll('.toc a[href^="#"]'));
+    if (!links.length) return;
+    const sections = links
+      .map((a) => ({ id: a.getAttribute("href").slice(1), link: a, el: document.getElementById(a.getAttribute("href").slice(1)) }))
+      .filter((s) => s.el);
+    if (!sections.length) return;
+
+    let activeId = "";
+    const setActive = (id, updateHash) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const s of sections) {
+        if (s.id === id) {
+          s.link.setAttribute("aria-current", "location");
+        } else {
+          s.link.removeAttribute("aria-current");
+        }
+      }
+      if (updateHash) {
+        const target = id ? "#" + id : location.pathname + location.search;
+        if ((id ? "#" + id : "") !== location.hash) {
+          history.replaceState(null, "", target);
+        }
+      }
+    };
+
+    const computeActive = () => {
+      if (window.scrollY < 40) return "";
+      const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (nearBottom) return sections[sections.length - 1].id;
+      let current = sections[0].id;
+      for (const s of sections) {
+        if (s.el.getBoundingClientRect().top <= 110) {
+          current = s.id;
+        } else {
+          break;
+        }
+      }
+      return current;
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        setActive(computeActive(), true);
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("hashchange", () => {
+      const id = location.hash.slice(1);
+      if (sections.some((s) => s.id === id)) setActive(id, false);
+    });
+    for (const s of sections) {
+      s.link.addEventListener("click", () => setActive(s.id, false));
+    }
+
+    const initial = location.hash.slice(1);
+    if (initial && sections.some((s) => s.id === initial)) {
+      setActive(initial, false);
+    } else {
+      setActive(computeActive() || sections[0].id, false);
+    }
+  })();
+`;
+
+function page({ title, nav, body, headings }) {
   const links = pages
     .map((p) => `<a href="${p.output}"${p.nav === nav ? ' aria-current="page"' : ""}>${p.nav}</a>`)
     .join("\n      ");
+  const tocItems = headings
+    .map((h) => `        <li><a href="#${h.id}">${h.text}</a></li>`)
+    .join("\n");
+  const tocHtml = headings.length
+    ? `    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul>
+${tocItems}
+      </ul>
+    </aside>`
+    : "";
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title} · store2 ${pkg.version}</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <style>${style}</style>
 </head>
 <body>
@@ -361,13 +549,17 @@ function page({ title, nav, body }) {
       </div>
     </div>
   </header>
-  <main id="content">
+  <div class="layout">
+${tocHtml}
+    <main id="content">
 ${body}
-  </main>
+    </main>
+  </div>
   <footer>
     <span>store2 ${pkg.version} · MIT license</span>
     <span><a href="https://github.com/nbubna/store">GitHub</a> · <a href="https://www.npmjs.com/package/store2">npm</a></span>
   </footer>
+  ${headings.length ? `<script>${scrollSpyScript}</script>` : ""}
 </body>
 </html>
 `;
@@ -378,12 +570,31 @@ mkdirSync(siteDir, { recursive: true });
 
 for (const { source, output, nav } of pages) {
   const markdown = readFileSync(join(root, source), "utf8");
-  const body = rewriteLinks(marked.parse(markdown, { async: false }));
+  const { html: body, headings } = addHeadingIds(
+    rewriteLinks(marked.parse(markdown, { async: false })),
+  );
   const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(body);
   const title = output === "index.html" ? nav : h1 ? h1[1].replace(/<[^>]+>/g, "").trim() : nav;
-  writeFileSync(join(siteDir, output), page({ title, nav, body }));
+  writeFileSync(join(siteDir, output), page({ title, nav, body, headings }));
   console.log(`built site/${output} from ${source}`);
 }
 
+const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3a5f"/>
+      <stop offset="100%" stop-color="#1a4b63"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <g transform="translate(32 32) skewX(-15) scale(0.88) translate(-34 -32)" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 21 42 V 22 L 33 42 V 22"/>
+    <path d="M 33 22 H 39.32 C 42.94 22 44.29 23.6 44.29 25.9 C 44.29 28.2 42.76 29.7 39.14 29.7 H 33"/>
+    <path d="M 33 29.7 H 40.68 C 45.19 29.7 47 32.4 47 35.8 C 47 39.7 44.74 42 40.23 42 H 33"/>
+  </g>
+</svg>
+`;
+
 // Tell GitHub Pages to serve files as-is (no Jekyll processing).
+writeFileSync(join(siteDir, "favicon.svg"), faviconSvg);
 writeFileSync(join(siteDir, ".nojekyll"), "");

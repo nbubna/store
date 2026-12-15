@@ -218,7 +218,7 @@ function createIndexedDBStore(ns = "", delim?: string): IndexedDBStore {
       return api.get(first as string);
     }
     if (typeof args[1] === "function") {
-      return api.transact(first as string, args[1] as TransactFn, args[2] as Reviver | undefined);
+      return api.transact(first as string, args[1] as TransactFn, args[2]);
     }
     return api.set(first as string, args[1], args[2] as boolean | Replacer);
   };

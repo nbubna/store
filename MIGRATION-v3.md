@@ -47,19 +47,20 @@ Every entry point is listed in `package.json` `exports`; deep imports outside th
 
 ## Extensions
 
-The extension subpaths are `array`, `async`, `bind`, `cache`, `cookie`, `cookies`, `deep`, `devalue`, `dom`, `dot`, `measure`, `old`, `on`, `onlyreal`, `overflow`, `proxy` and `quota`.
+The extension subpaths are `array`, `async`, `bind`, `cache`, `cookie`, `cookies`, `deep`, `devalue`, `dom`, `dot`, `indexeddb`, `measure`, `old`, `on`, `onlyreal`, `overflow`, `proxy` and `quota`.
 
-| Extension      | In 3.0.0                                                                                                                            |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `cache`        | Adds `flush()` / `flushAll()`, and evicts expired entries when a write hits the quota. Import it **before** `overflow`.             |
-| `on`           | Adds opt-in in-tab events: `store.on(key, fn, { inTab: true })`.                                                                    |
-| `quota`        | Handlers now run for the `QuotaExceededError` that current browsers throw (before, they never fired).                               |
-| `devalue`      | **New.** Serializes rich values with [devalue](https://github.com/sveltejs/devalue) when no custom replacer/reviver is set. Opt-in. |
-| `proxy`        | **New.** Property access instead of function calls. Its default export is a proxied store.                                          |
-| `deep`         | No `eval`; path segments are parsed without it (since 2.14.4).                                                                      |
-| `bind` / `dot` | **Deprecated.** Use `on` / `proxy`.                                                                                                 |
-| `old`          | **Deprecated.** Legacy IE/Firefox polyfill; unsupported in 3.x and will be removed. It no longer throws when imported in Node.      |
-| `measure`      | Still experimental.                                                                                                                 |
+| Extension      | In 3.0.0                                                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `cache`        | Adds `flush()` / `flushAll()`, and evicts expired entries when a write hits the quota. Import it **before** `overflow`.                          |
+| `on`           | Adds opt-in in-tab events: `store.on(key, fn, { inTab: true })`.                                                                                 |
+| `quota`        | Handlers now run for the `QuotaExceededError` that current browsers throw (before, they never fired) and `quota(fn)` returns an unbind function. |
+| `devalue`      | **New.** Serializes rich values with [devalue](https://github.com/sveltejs/devalue) when no custom replacer/reviver is set. Opt-in.              |
+| `proxy`        | **New.** Property access instead of function calls. Its default export is a proxied store.                                                       |
+| `indexeddb`    | **New.** Async IndexedDB-backed storage area (`store.idb`) with `config()` and opt-in `persist()`.                                               |
+| `deep`         | No `eval`; path segments are parsed without it (since 2.14.4).                                                                                   |
+| `bind` / `dot` | **Deprecated.** Use `on` / `proxy`.                                                                                                              |
+| `old`          | **Deprecated.** Legacy IE/Firefox polyfill; unsupported in 3.x and will be removed. It no longer throws when imported in Node.                   |
+| `measure`      | Still experimental.                                                                                                                              |
 
 `store2/proxy` exports `ProxyStore` (`Store & Record<string, unknown>`) for typed dynamic property access.
 

@@ -422,7 +422,7 @@ store.isFake(false); // restore real storage
 
 ## Release History & Migration
 
-- See [CHANGELOG.md](https://github.com/nbubna/store/blob/develop/CHANGELOG.md) for release notes.
+- See [CHANGELOG.md](./CHANGELOG.md) for release notes.
 - See [MIGRATION-v3.md](./MIGRATION-v3.md) if upgrading from 2.x.
 
 ## License

@@ -1,6 +1,6 @@
 {
   "name": "store2",
-  "version": "3.0.0-rc1",
+  "version": "3.0.0-rc2",
   "description": "Better localStorage",
   "keywords": [
     "json",
@@ -9,9 +9,9 @@
     "sessionStorage",
     "store"
   ],
-  "homepage": "https://github.com/nbubna/store#readme",
+  "homepage": "https://nbubna.github.io/store/",
   "bugs": {
-    "url": "http://github.com/nbubna/store/issues",
+    "url": "https://github.com/nbubna/store/issues",
     "email": "nathan@esha.com"
   },
   "license": "MIT",
@@ -22,7 +22,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/nbubna/store.git"
+    "url": "https://github.com/nbubna/store.git"
   },
   "files": [
     "dist",
@@ -131,14 +131,12 @@
     "format:check": "oxfmt --check",
     "docs": "node scripts/build-docs.mjs"
   },
-  "dependencies": {
-    "devalue": "^6.0.4"
-  },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@microsoft/api-extractor": "^7.60.2",
     "@typescript/typescript6": "^6.0.2",
     "@vitest/coverage-v8": "^5.1.2",
+    "devalue": "^6.0.4",
     "fake-indexeddb": "^6.2.9",
     "highlight.js": "^11.12.0",
     "jsdom": "^29.1.1",

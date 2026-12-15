@@ -2,6 +2,26 @@
 
 All notable changes to store2. Upgrading from 2.x? See [MIGRATION-v3.md](./MIGRATION-v3.md).
 
+## 3.0.0-rc2 - 2026-12-14
+
+Second release candidate for 3.0.0, published under the `next` dist-tag (`npm install store2@next`).
+
+### Added
+
+- **`store2/indexeddb`** (new): async IndexedDB-backed storage area (`store.idb`) where all operations return Promises, with `config(dbName, storeName?)`, opt-in `persist()` (via `navigator.storage.persist()`), and automatic in-memory fallback with a one-time `console.error` when `indexedDB` is unavailable.
+
+### Changed
+
+- **Zero runtime dependencies**: moved `devalue` to `devDependencies` (it is already bundled into `dist/extensions/devalue.mjs`, so `import "store2/devalue"` works out of the box without installing `devalue` separately).
+- **`store2/quota`**: `store.quota(fn)` now returns an unbind function to remove the registered handler.
+- Documentation site + interactive Playground published at [nbubna.github.io/store](https://nbubna.github.io/store/).
+
+### Fixed
+
+- Avoid triggering Node 25+/26 lazy `localStorage`/`sessionStorage` getters on import in headless Node environments ([#131](https://github.com/nbubna/store/issues/131)).
+- **`store2/overflow`**: deduplicated keys across primary and overflow storage in `key()` and `length()`.
+- **`store2/cookies`**: escaped regex metacharacters in cookie key matching, handled malformed percent-encoding gracefully, and prevented un-namespaced `clearAll()` from wiping unrelated page cookies.
+
 ## 3.0.0-rc1 - 2026-12-09
 
 First release candidate for 3.0.0, published under the `next` dist-tag (`npm install store2@next`). `npm install store2` still installs 2.14.4.

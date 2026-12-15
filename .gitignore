@@ -2,6 +2,8 @@
 /dist/
 /coverage/
 integration/*/node_modules/
+# Smoke-test fixtures use "store2": "file:../.." and are installed with --no-package-lock
+integration/*/package-lock.json
 components
 build
 .DS_Store

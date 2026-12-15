@@ -14,7 +14,9 @@ run("npm run build", root);
 
 for (const dir of ["integration/npm-esm", "integration/cjs-require"]) {
   const cwd = join(root, dir);
-  run("npm install", cwd);
+  // --no-package-lock: these fixtures depend on "store2": "file:../..", so a lockfile
+  // would churn on every version bump. Keep the smoke tests from dirtying the tree.
+  run("npm install --no-package-lock", cwd);
 }
 
 run("npm run typecheck", join(root, "integration/npm-esm"));

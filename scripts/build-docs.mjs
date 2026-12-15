@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import hljs from "highlight.js";
 import { Marked } from "marked";
 import { markedHighlight } from "marked-highlight";
+import { buildPlayground } from "./build-playground.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const siteDir = join(root, "site");
@@ -36,6 +37,13 @@ const pages = [
   { source: "README.md", output: "index.html", nav: "Overview" },
   { source: "MIGRATION-v3.md", output: "MIGRATION-v3.html", nav: "Migrating to 3.x" },
   { source: "CHANGELOG.md", output: "CHANGELOG.html", nav: "Changelog" },
+];
+
+const navItems = [
+  { output: "index.html", nav: "Overview" },
+  { output: "playground.html", nav: "Playground" },
+  { output: "MIGRATION-v3.html", nav: "Migrating to 3.x" },
+  { output: "CHANGELOG.html", nav: "Changelog" },
 ];
 
 const style = `
@@ -629,7 +637,7 @@ const scrollSpyScript = `
 `;
 
 function page({ title, nav, body, headings }) {
-  const links = pages
+  const links = navItems
     .map((p) => `<a href="${p.output}"${p.nav === nav ? ' aria-current="page"' : ""}>${p.nav}</a>`)
     .join("\n      ");
   const tocItems = headings
@@ -726,6 +734,8 @@ const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   </g>
 </svg>
 `;
+
+buildPlayground({ root, siteDir, pkg, navItems, baseStyle: style });
 
 // Tell GitHub Pages to serve files as-is (no Jekyll processing).
 writeFileSync(join(siteDir, "favicon.svg"), faviconSvg);
